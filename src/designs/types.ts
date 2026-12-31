@@ -1,4 +1,5 @@
 import type { Box, Ctx, FontSpec } from "@/lib/draw/core";
+import type { ProvinceId } from "@/lib/cambodia-map";
 import type { DayTime } from "@/lib/time";
 
 export const CATEGORY_IDS = [
@@ -53,6 +54,9 @@ export interface Scene {
   focus: [number, number];
 }
 
+/** One end of the line on the map. `paint` covers a box with the photo of that person, or else of the province. */
+export interface LinkPin { id: ProvinceId; /** The name of that person, also when the names stand on a plate of their own. */ who: string; paint?: (box: Box) => void; /** Set while the photo of the province is shown. */ credit?: PhotoCredit }
+
 export interface ThemeArgs {
   /** Safe area: always 1000 wide and `H` tall, origin top left. */
   H: number;
@@ -75,6 +79,8 @@ export interface ThemeArgs {
   hasPortrait: boolean;
   /** Paints the user's own photo over a box. Only set for themes with `photoInside`. */
   own?: (box: Box) => void;
+  /** The two provinces the user chose. Only set for themes with `link`. */
+  link?: LinkPin[];
   /** Where the names or logo below the layout end. Unset when nothing is there. */
   under?: number;
   /** Wide screens: the layout stands in a column on the left and the photo fills the rest. See ThemeDef.beside. */
@@ -85,6 +91,8 @@ export interface ThemeArgs {
 export interface ThemeDef extends BaseDef {
   /** A user's background photo goes into the layout's own picture window instead of behind everything. */
   photoInside?: boolean;
+  /** The user picks two provinces on a map, and the first two photos go inside them. */
+  link?: boolean;
   /** On wide screens the words move to the left, so nothing covers the photo. */
   beside?: boolean;
   scene?: Scene;

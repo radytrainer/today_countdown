@@ -5,6 +5,7 @@ import { EFFECTS, type EffectChoice } from "./effects";
 import { FEATURES } from "./features";
 import { LOGO_PLATES, LOGO_SPOTS, type Logo, NAME_STYLES, type NameStyle } from "./extras-types";
 import { FONT_CHOICES } from "./fonts";
+import { DEFAULT_LINK, type Link, normalizeLink } from "./link";
 import { describeMilestone } from "./time";
 
 export type Layer = "theme" | "frame" | "profile";
@@ -38,6 +39,8 @@ export interface Design {
   background: Background;
   /** In the order the user wants them. Designs for two give the first name the first photo. */
   photos: Photo[];
+  /** Where two people live, for the map theme. */
+  link: Link;
   /** How they sit in the avatar. "auto" follows the style of the avatar. */
   photoLook: "auto" | PhotoLook;
   /** What plays over the live countdown when the minute or hour changes. */
@@ -72,6 +75,7 @@ export function createDesign(category: CategoryId): Design {
     colors: { theme: {}, frame: {}, profile: {} },
     background: { ...DEFAULT_BACKGROUND },
     photos: [],
+    link: DEFAULT_LINK,
     photoLook: "auto",
     effect: "auto",
     quotes: true,
@@ -171,6 +175,7 @@ export function normalizeDesign(input: unknown): Design | null {
       dim: num(bg.dim, 0, 0.9, 0.5),
     },
     photos,
+    link: normalizeLink(input.link),
     photoLook: PHOTO_LOOKS.find((l) => l === input.photoLook) ?? "auto",
     effect: input.effect === "off" ? "off" : EFFECTS.find((x) => x.id === (RENAMED[String(input.effect)] ?? input.effect))?.id ?? "auto",
     quotes: input.quotes !== false,

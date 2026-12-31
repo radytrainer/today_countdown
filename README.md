@@ -84,6 +84,10 @@ Each of the 24 provinces and Phnom Penh has a theme, a frame and a profile pictu
 
 Most of these photos are CC BY or CC BY-SA, so the credit is part of the licence. It is printed on every poster and linked in the theme preview; do not remove it. They were cropped and color adjusted. Images made from CC BY-SA photos should be shared under the same licence.
 
+## Two provinces on a map
+
+The Long distance theme "Two Provinces" (`src/designs/themes/province-map.ts`) lets people pick two provinces and put a photo inside each. The line between them shows the distance between the provincial towns in a straight line. `src/components/ProvinceMap.tsx` is the map to tap, `src/lib/link.ts` keeps the choice, and `src/lib/cambodia-map.ts` holds the borders: © OpenStreetMap contributors, Open Database License 1.0, by way of [geoBoundaries](https://www.geoboundaries.org). The credit on the picture has to stay.
+
 ## Technology profile pictures
 
 `src/designs/profiles/tech.ts` draws eight avatars (AI, cyber security, code, data, cloud, robotics, game dev, hardware) entirely in code, so they need no licence or credit. Add an entry to `TECH` for another field. The gallery filters to them with `/profiles?edition=tech`.

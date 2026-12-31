@@ -1,4 +1,4 @@
-import { getFrame, getProfile, themeOf } from "@/designs/registry";
+import { getFrame, getProfile, getTheme, themeOf } from "@/designs/registry";
 import { getCategory } from "@/designs/categories";
 import type { Art, FrameDef, FrameWindow, Palette, Picture, Scene } from "@/designs/types";
 import { type Design, resolveText } from "./design";
@@ -8,14 +8,16 @@ import { circle } from "./draw/shapes";
 import { drawProfile } from "./avatar";
 import { nameLook, planExtras, welcomeKhmer } from "./extras";
 import { FEATURES } from "./features";
+import { photoIndex } from "./link";
 import { ensureFonts, getFont } from "./fonts";
 import { type DayTime, getDayTime } from "./time";
 
 /** Pictures for each layer that has some. */
-export type SceneImages = Partial<Record<"theme" | "frame" | "profile", Art>> & { logo?: Picture | null };
+export type SceneImages = Partial<Record<"theme" | "frame" | "profile", Art>> & { logo?: Picture | null; /** The provinces on the map theme, for those without a photo of their own. */ places?: (Picture | null)[] };
 const NO_ART: Art = { photo: null, front: null };
 /** The frame around a countdown. Designs saved with one show without it while frames are switched off. */
 const frameOf = (d: Design) => (FEATURES.frames ? getFrame(d.frameId) : null);
+const placeOf = (id: string) => getTheme(`cambodia-${id}`);
 export type RenderKind = "poster" | "profile" | "frame-sample" | "wide";
 
 /** Draws the photo so it covers the box, honouring the user's zoom and position. */
@@ -106,6 +108,10 @@ function drawPoster(c: Ctx, H: number, d: Design, time: DayTime, shots: Shot[], 
       photo: scene.photo,
       cut: custom ? null : scene.front,
       own: inside ? (box: Box) => coverShots(c, shots, box) : undefined,
+      link: theme.link ? d.link.places.map((id, i) => {
+        const shot = shots[photoIndex(d.link, i as 0 | 1)], pic = scenes.places?.[i], [fx, fy] = placeOf(id).scene?.focus ?? [0.5, 0.5];
+        return { id, who: i ? t.nameB : t.nameA, paint: shot ? (box: Box) => coverPhoto(c, shot.img, shot.photo, box, true) : pic ? (box: Box) => coverPhoto(c, pic, { src: "", zoom: 1, x: fx * 2 - 1, y: fy * 2 - 1 }, box) : undefined, credit: shot || !pic ? undefined : placeOf(id).credit };
+      }) : undefined,
       hasPortrait: !!theme.portrait && !!shots.length && d.background.kind !== "photo",
       frost: (path: () => void, tint: string) => frost(c, path, tint),
       scene: (layer: "photo" | "front" = "photo") => {
@@ -229,13 +235,15 @@ export async function prepareDesign(d: Design, kind: RenderKind, width: number):
     const [photo, front] = await Promise.all([safe(on ? pick(s?.src) : null), safe(on ? pick(s?.front) : null)]);
     return { photo, front };
   };
-  const [shots, theme, frame, profile, logo] = await Promise.all([
+  const linked = uses.theme && themeOf(d).link ? d.link.places : [];
+  const [shots, theme, frame, profile, logo, places] = await Promise.all([
     Promise.all(d.photos.map(async (photo): Promise<Shot[]> => { const img = await safe(loadImage(photo.src)); return img ? [{ img, photo }] : []; })).then((all) => all.flat()),
     art(uses.theme, themeOf(d).scene), art(uses.frame, getFrame(d.frameId)?.scene), art(uses.profile, getProfile(d.profileId).scene),
     safe(kind !== "profile" && d.logo ? loadImage(d.logo.src) : null),
+    Promise.all(linked.map((id) => safe(pick(placeOf(id).scene?.src)))),
     prepareFonts(d),
   ]);
-  return { shots, scene: { theme, frame, profile, logo } };
+  return { shots, scene: { theme, frame, profile, logo, places } };
 }
 
 const images = new Map<string, Promise<HTMLImageElement>>();

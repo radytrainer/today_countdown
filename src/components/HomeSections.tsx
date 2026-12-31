@@ -17,6 +17,8 @@ import { useNow } from "./useNow";
 
 /** Provinces have a row of their own. */
 const MOODS = THEMES.filter((t) => !t.place);
+/** From one of today's themes to the next. Shares no factor with their number, or the same one would come up twice. */
+const STEP = [8, 7, 9, 11, 13].find((n) => { let [a, b] = [n, MOODS.length]; while (b) [a, b] = [b, a % b]; return a === 1; }) ?? 1;
 const railBase = "rail -mx-4 mt-6 px-4 pb-8 sm:-mx-6 sm:gap-5 sm:px-6";
 const railClass = `${railBase} lg:-mx-10 lg:scroll-px-10 lg:px-10`;
 const lift = "shadow-card transition-transform duration-300 group-hover:-translate-y-1.5";
@@ -74,7 +76,7 @@ export function HomeSections() {
   // A new mix every day, from different moods
   const featured: [DesignKind, AnyDef][] = Array.from({ length: 9 }, (_, i) => {
     const kind = KINDS[i % KINDS.length];
-    return [kind, kind === "theme" ? MOODS[(day + i * (KINDS.length > 1 ? 1 : 7)) % (KINDS.length > 1 ? 10 : MOODS.length)] : REGISTRY[kind][(day * 3 + i * 7) % 10]];
+    return [kind, kind === "theme" ? MOODS[(day + i * (KINDS.length > 1 ? 1 : STEP)) % (KINDS.length > 1 ? 10 : MOODS.length)] : REGISTRY[kind][(day * 3 + i * 7) % 10]];
   });
   const mood = CATEGORIES[day % 10];
   const quote = mood.quotes[Math.floor(day / 10) % mood.quotes.length];

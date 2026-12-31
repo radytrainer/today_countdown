@@ -123,14 +123,14 @@ export function PhoneEditor({ start }: { start: string | null }) {
         </div>
 
         {tool && (
-          <section aria-label={TOOLS.find((t) => t.id === tool)!.label} className={`flex shrink-0 flex-col bg-surface shadow-[0_-8px_30px_-12px_rgb(48_18_56/0.35)] ${sideways ? "w-[52%] rounded-tl-3xl" : `rounded-t-3xl ${typing ? "h-[11.75rem]" : "h-[46%]"}`}`}>
+          <section aria-label={TOOLS.find((t) => t.id === tool)!.label} className={`flex shrink-0 flex-col bg-surface shadow-[0_-8px_30px_-12px_rgb(48_18_56/0.35)] ${sideways ? "w-[52%] rounded-tl-3xl" : `rounded-t-3xl ${typing ? "h-[11.75rem]" : tool === "photo" && getTheme(design.themeId).link ? "h-[60%]" : "h-[46%]"}`}`}>
             {tool === "text"
               ? <TextSheet design={design} update={update} done={<Done typing={typing} onClose={() => setTool(null)} />} />
               : (
                 <>
                   <div className="flex shrink-0 items-center justify-between py-1.5 pr-2 pl-4"><h2 className="text-lg font-bold">{TOOLS.find((t) => t.id === tool)!.label}</h2><Done typing={typing} onClose={() => setTool(null)} /></div>
                   <div key={tool} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-5">
-                    {tool === "theme" && <ThemeSheet design={design} update={update} />}
+                    {tool === "theme" && <ThemeSheet design={design} update={update} onMap={() => setTool("photo")} />}
                     {tool === "photo" && <PhotoPanel design={design} update={update} onAvatar={() => {}} onPoster={() => {}} />}
                     {tool === "style" && <StylePanel design={design} update={update} />}
                     {tool === "more" && <MoreSheet design={design} update={update} replace={replace} onShare={() => setSharing(true)} />}
@@ -232,7 +232,7 @@ function TextSheet({ design, update, done }: PanelProps & { done: ReactNode }) {
   );
 }
 
-function ThemeSheet({ design, update }: PanelProps) {
+function ThemeSheet({ design, update, onMap }: PanelProps & { onMap: () => void }) {
   const setCategory = useDraft((s) => s.setCategory);
   const [places, setPlaces] = useState(getTheme(design.themeId).collection === "cambodia");
   const list = THEMES.filter((t) => (t.collection === "cambodia") === places);
@@ -244,7 +244,7 @@ function ThemeSheet({ design, update }: PanelProps) {
       {places ? <Views design={design} update={update} className="mb-4" /> : <CategoryChips value={design.category} onChange={(c) => c && setCategory(c)} className="-mx-4 mb-4 px-4" />}
       <div className="grid grid-cols-3 gap-3">
         {list.map((d) => (
-          <button key={d.id} className="group min-w-0 text-left" aria-pressed={design.themeId === d.id} onClick={() => update((x) => ({ themeId: d.id, view: "", colors: { ...x.colors, theme: {} } }))}>
+          <button key={d.id} className="group min-w-0 text-left" aria-pressed={design.themeId === d.id} onClick={() => { update((x) => ({ themeId: d.id, view: "", colors: { ...x.colors, theme: {} } })); if (d.link) onMap(); }}>
             <DesignCanvas design={sampleFor("theme", d)} {...kindView.theme} label="" className="rounded-xl ring-accent ring-offset-2 ring-offset-surface group-aria-pressed:ring-3" />
             <span className="mt-1.5 block truncate text-sm font-semibold">{d.name}</span>
           </button>

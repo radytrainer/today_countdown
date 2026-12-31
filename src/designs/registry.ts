@@ -30,6 +30,7 @@ import { loveAloneTheme } from "./themes/love-alone";
 import { familyTheme } from "./themes/family";
 import { friendTheme } from "./themes/friend";
 import { inRelationshipTheme } from "./themes/in-relationship";
+import { provinceMapTheme } from "./themes/province-map";
 import { singleFrame } from "./frames/single";
 import { coupleFrame } from "./frames/couple";
 import { brokenHeartFrame } from "./frames/broken-heart";
@@ -53,7 +54,7 @@ import { friendProfile } from "./profiles/friend";
 import { friendGoldenHourProfile, friendHandsUpProfile, friendSeaProfile } from "./profiles/friend-sunset";
 import { inRelationshipProfile } from "./profiles/in-relationship";
 
-/** The Cambodian provinces come first, then the 2027 photo collection and the illustrated classics. */
+/** The Cambodian provinces come first, then the 2027 photo collection, the classics and the map of two provinces. */
 export const THEMES: ThemeDef[] = [
   ...CAMBODIA,
   single2027,
@@ -76,6 +77,7 @@ export const THEMES: ThemeDef[] = [
   familyTheme,
   friendTheme,
   inRelationshipTheme,
+  provinceMapTheme,
 ];
 
 export const FRAMES: FrameDef[] = [

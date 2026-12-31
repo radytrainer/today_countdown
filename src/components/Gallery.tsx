@@ -14,12 +14,13 @@ import { ExportDialog } from "./ExportDialog";
 import { openLive } from "./Live";
 import { LogoInput, NameStylePicker, ViewPicker } from "./Extras";
 import { LookPicker, PhotoStrip } from "./PhotoInput";
+import { ProvinceMap } from "./ProvinceMap";
 import { useReady } from "./Providers";
 import { CategoryChips, Empty, Modal } from "./ui";
 import { isPhone } from "./usePhone";
 
 const COPY = {
-  theme: { title: "Themes", intro: "All 25 Cambodian provinces, fifteen real photo scenes for love and life, and five illustrated classics.", use: "Use this countdown" },
+  theme: { title: "Themes", intro: "All 25 Cambodian provinces, fifteen real photo scenes for love and life, five illustrated classics, and a map that joins two provinces.", use: "Use this countdown" },
   frame: { title: "Frames", intro: "Ten borders for every status and one for each of Cambodia's 25 provinces. Every frame works with every theme.", use: "Use this frame" },
   profile: { title: "Profile pictures", intro: "Avatars made to be recognized at thumbnail size, twenty by status, eight for technology, 25 by province, five more of Phnom Penh and four more of Siem Reap. Add your name or photos and save.", use: "Open in studio" },
 } as const;
@@ -143,6 +144,7 @@ function Preview({ kind, list, id, onId, onClose }: { kind: DesignKind; list: An
   const [name, setName] = useState(draft.text.nameA);
   const [other, setOther] = useState(draft.text.nameB);
   const [photos, setPhotos] = useState(draft.photos);
+  const [link, setLink] = useState(draft.link);
   const [photoLook, setLook] = useState(draft.photoLook);
   const [nameStyle, setNameStyle] = useState(draft.nameStyle);
   const [logo, setLogo] = useState(draft.logo);
@@ -159,12 +161,13 @@ function Preview({ kind, list, id, onId, onClose }: { kind: DesignKind; list: An
     view: kind === "theme" ? picked : "",
     text: { ...(caption !== undefined && { caption }), ...(name !== undefined && { nameA: name }), ...(other !== undefined && { nameB: other }) },
     photos,
+    link,
     photoLook,
     nameStyle,
     nameSpot: draft.nameSpot,
     logo: kind === "theme" ? logo : null,
-    background: { ...base.background, kind: photos.length && kind === "theme" && (fill || !getTheme(def.id).portrait) ? "photo" : "theme" },
-  }), [base, def.id, kind, picked, tryTheme, caption, name, other, photos, photoLook, nameStyle, draft.nameSpot, logo, fill]);
+    background: { ...base.background, kind: photos.length && kind === "theme" && !getTheme(def.id).link && (fill || !getTheme(def.id).portrait) ? "photo" : "theme" },
+  }), [base, def.id, kind, picked, tryTheme, caption, name, other, photos, link, photoLook, nameStyle, draft.nameSpot, logo, fill]);
   const view = kind === "frame" && tryTheme ? { kind: "poster" as const, ratio: 1.25 } : kindView[kind];
   const step = (n: number) => onId(list[(index + n + list.length) % list.length].id);
 
@@ -175,7 +178,7 @@ function Preview({ kind, list, id, onId, onClose }: { kind: DesignKind; list: An
   const apply = () => {
     update((d) => ({
       category: place ? d.category : def.category,
-      ...(kind === "theme" && { themeId: def.id, view: picked, colors: { ...d.colors, theme: {} }, text: { ...d.text, ...design.text }, photos, nameStyle, logo, background: { ...d.background, kind: design.background.kind } }),
+      ...(kind === "theme" && { themeId: def.id, view: picked, colors: { ...d.colors, theme: {} }, text: { ...d.text, ...design.text }, photos, link, nameStyle, logo, background: { ...d.background, kind: design.background.kind } }),
       ...(kind === "frame" && { frameId: def.id, colors: { ...d.colors, frame: {} }, ...(tryTheme && { themeId: tryTheme, colors: { ...d.colors, frame: {}, theme: {} } }) }),
       ...(kind === "profile" && { profileId: def.id, colors: { ...d.colors, profile: {} }, text: { ...d.text, ...design.text }, photos, photoLook, nameStyle, ...(!photos.length && d.background.kind === "photo" && { background: { ...d.background, kind: "theme" as const } }) }),
     }));
@@ -204,7 +207,9 @@ function Preview({ kind, list, id, onId, onClose }: { kind: DesignKind; list: An
                 <div><label className="label" htmlFor="tother">Second name</label><input id="tother" className="field" autoComplete="off" placeholder={words.nameB || "Optional"} maxLength={TEXT_LIMITS.nameB} value={other ?? ""} onChange={(e) => setOther(e.target.value || undefined)} /></div>
               </div>
               {named && <div><h3 className="label">Name style</h3><NameStylePicker value={nameStyle} onChange={setNameStyle} className="-mx-5 overflow-x-auto px-5 pb-1" /></div>}
-              <PhotoStrip photos={photos} onChange={setPhotos} label="Add your photos (optional)" />
+              {getTheme(def.id).link
+                ? <ProvinceMap link={link} photos={photos} names={[name ?? getTheme(def.id).words?.nameA ?? "", other ?? getTheme(def.id).words?.nameB ?? ""]} onChange={(next) => { setLink(next.link); setPhotos(next.photos); }} />
+                : <PhotoStrip photos={photos} onChange={setPhotos} label="Add your photos (optional)" />}
               <LogoInput simple value={logo} onChange={setLogo} />
               {!!photos.length && getTheme(def.id).portrait && (
                 <div className="flex self-start rounded-full bg-sunken p-1" role="group" aria-label={`Where the ${photos.length > 1 ? "photos go" : "photo goes"}`}>

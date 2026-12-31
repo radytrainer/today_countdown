@@ -54,6 +54,7 @@ const OWN: Record<string, NameLook> = {
   "theme-love-alone": own("clean", 5, f("Italiana"), VIHEAR),
   "theme-family": own("clean", 3, f("Nunito", 700), TEXT),
   "theme-friend": own("modern", 4, f("Bungee"), KOULEN),
+  "theme-province-map": own("clean", 4, f("Fraunces", 700), KOULEN),
   "theme-in-relationship": own("professional", 6, f("Italiana"), BOKOR),
 };
 /** The character of each status, for avatars. */

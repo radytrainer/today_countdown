@@ -10,15 +10,17 @@ import { isWelcome, welcomeEnglish, welcomeKhmer } from "./extras";
 import { PRESETS } from "./export";
 import { FEATURES, KINDS } from "./features";
 import { getDayTime } from "./time";
+import { SHAPES } from "./cambodia-map";
+import { DEFAULT_LINK, distanceKm, movePlace, normalizeLink, photoIndex, putPhoto } from "./link";
 import { MAX_QUOTE, quotesFor, showsQuotes, shuffleQuotes } from "./quotes";
 import { createDesign, decodeDesign, encodeDesign, normalizeDesign, randomize, resolveText } from "./design";
 
 describe("registry", () => {
   it("has a theme, frame and profile for every category, with unique ids and names", () => {
     expect(CATEGORIES.map((c) => c.id)).toEqual([...CATEGORY_IDS]);
-    for (const list of [THEMES.slice(25, 35), THEMES.slice(35), FRAMES.slice(0, 10), CATEGORY_IDS.map((c) => PROFILES.find((d) => d.id === `profile-${c}`)!)]) expect(list.map((d) => d.category)).toEqual([...CATEGORY_IDS]);
+    for (const list of [THEMES.slice(25, 35), THEMES.slice(35, 45), FRAMES.slice(0, 10), CATEGORY_IDS.map((c) => PROFILES.find((d) => d.id === `profile-${c}`)!)]) expect(list.map((d) => d.category)).toEqual([...CATEGORY_IDS]);
     const all = [...THEMES, ...FRAMES, ...PROFILES];
-    expect(new Set(all.map((d) => d.id)).size).toBe(142);
+    expect(new Set(all.map((d) => d.id)).size).toBe(143);
     for (const list of [THEMES, FRAMES, PROFILES]) {
       expect(new Set(list.map((d) => d.name)).size).toBe(list.length);
       expect(new Set(list.map((d) => Object.values(d.palette).join())).size).toBe(list.length);
@@ -116,6 +118,36 @@ describe("registry", () => {
       expect(safe.x).toBeGreaterThanOrEqual(bleed.x);
       expect(safe.y + safe.h).toBeLessThanOrEqual(bleed.y + bleed.h);
     }
+  });
+});
+
+describe("two provinces on the map", () => {
+  const photo = (src: string) => ({ src: `data:image/${src}`, zoom: 1, x: 0, y: 0 });
+  it("knows the shape of every province", () => {
+    expect(Object.keys(SHAPES).sort()).toEqual(PROVINCES.map((p) => p.id).sort());
+    expect(THEMES.filter((t) => t.link).map((t) => t.id)).toEqual(["theme-province-map"]);
+  });
+  it("moves one person at a time, and swaps them instead of putting both in one province", () => {
+    expect(movePlace(DEFAULT_LINK, 1, "kampot").places).toEqual(["siem-reap", "kampot"]);
+    expect(movePlace(DEFAULT_LINK, 0, "kep").places).toEqual(["kep", "phnom-penh"]);
+    expect(movePlace(DEFAULT_LINK, 0, "phnom-penh").places).toEqual(["phnom-penh", "siem-reap"]);
+  });
+  it("keeps each photo with its person, whichever is added or removed first", () => {
+    const one = putPhoto(DEFAULT_LINK, [], 1, photo("b"));
+    expect(one.photos[photoIndex(one.link, 1)]).toEqual(photo("b"));
+    expect(one.photos[photoIndex(one.link, 0)]).toBeUndefined();
+    const two = putPhoto(one.link, one.photos, 0, photo("a"));
+    expect([0, 1].map((s) => two.photos[photoIndex(two.link, s as 0 | 1)])).toEqual([photo("a"), photo("b")]);
+    const left = putPhoto(two.link, two.photos, 1, null);
+    expect(left.photos[photoIndex(left.link, 0)]).toEqual(photo("a"));
+    expect(left.photos[photoIndex(left.link, 1)]).toBeUndefined();
+  });
+  it("measures the distance and travels in links and saves", () => {
+    expect(distanceKm(["siem-reap", "phnom-penh"])).toBeGreaterThan(225);
+    expect(distanceKm(["siem-reap", "phnom-penh"])).toBeLessThan(240);
+    const link = { places: ["kep", "ratanakiri"] as ["kep", "ratanakiri"], first: 1 as const };
+    expect(decodeDesign(encodeDesign({ ...createDesign("long-distance"), themeId: "theme-province-map", link }))).toMatchObject({ themeId: "theme-province-map", link });
+    for (const bad of [undefined, null, 7, { places: ["kep", "kep"] }, { places: ["kep", "mars"] }, { places: ["kep", "toString"] }]) expect(normalizeLink(bad)).toEqual(DEFAULT_LINK);
   });
 });
 

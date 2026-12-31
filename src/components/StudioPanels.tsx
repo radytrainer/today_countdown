@@ -13,6 +13,7 @@ import { DesignCanvas } from "./DesignCanvas";
 import { LogoInput, NameStylePicker, ViewPicker } from "./Extras";
 import { kindView, sampleFor } from "./Gallery";
 import { LookPicker, PhotoStrip } from "./PhotoInput";
+import { ProvinceMap } from "./ProvinceMap";
 
 /* The editing panels. The desktop studio and the phone editor both use them. */
 export type PanelProps = { design: Design; update: ReturnType<typeof useDraft.getState>["update"] };
@@ -147,12 +148,13 @@ function ColorRow({ label, value, onChange }: { label: string; value: string; on
 
 export function PhotoPanel({ design, update, onAvatar, onPoster }: PanelProps & { onAvatar: () => void; onPoster: () => void }) {
   const { photos, background: bg } = design;
+  const theme = getTheme(design.themeId), words = resolveText(design, new Date());
   const setBg = (p: Partial<Background>) => update((d) => ({ background: { ...d.background, ...p } }));
   const setPhotos = (next: Design["photos"]) => update((d) => ({
     photos: next,
     // The first photo shows up straight away; without any, the theme art comes back
     ...(!next.length && d.background.kind === "photo" && { background: { ...d.background, kind: "theme" as const } }),
-    ...(next.length && !d.photos.length && { background: { ...d.background, kind: getTheme(d.themeId).portrait ? "theme" as const : "photo" as const } }),
+    ...(next.length && !d.photos.length && { background: { ...d.background, kind: getTheme(d.themeId).portrait || getTheme(d.themeId).link ? "theme" as const : "photo" as const } }),
   }));
   const slider = (label: string, value: number, min: number, max: number, step: number, on: (v: number) => void) => (
     <label className="block text-sm font-semibold">{label}<input type="range" min={min} max={max} step={step} value={value} onChange={(e) => on(+e.target.value)} /></label>
@@ -161,9 +163,11 @@ export function PhotoPanel({ design, update, onAvatar, onPoster }: PanelProps & 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="label">Photos</h2>
+        <h2 className="label">{theme.link ? "Two provinces, two photos" : "Photos"}</h2>
+        {theme.link ? <ProvinceMap link={design.link} photos={photos} names={[words.nameA, words.nameB]} onChange={(next) => update((d) => ({ ...next, background: { ...d.background, kind: d.background.kind === "photo" ? "theme" : d.background.kind } }))} /> : <>
         <PhotoStrip photos={photos} onChange={setPhotos} label="Add photos" adjust />
         <p className="mt-2 text-sm text-muted">{getTheme(design.themeId).portrait ? "Shown as a round portrait. Choose Photo below to fill the whole background instead." : `Fills the background when Photo is chosen below.${FEATURES.profiles ? " Also used in your profile picture." : ""}`}</p>
+        </>}
       </div>
       {FEATURES.profiles && !!photos.length && (
         <div>

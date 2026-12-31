@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import { Bookmark, CircleUserRound, Dices, Download, Frame, Image as ImageIcon, Maximize2, Palette, RotateCcw, SwatchBook, Type } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getProfile, getTheme } from "@/designs/registry";
 import { type Design, createDesign, decodeDesign, newId, randomize } from "@/lib/design";
 import { FEATURES } from "@/lib/features";
@@ -57,6 +57,14 @@ export function Studio() {
     } else toast("That share link is damaged. Ask for a new one.", "error");
     router.replace("/studio");
   }, [ready, code, replace, router]);
+
+  // Picking the map theme leads straight to its map
+  const mapped = useRef(design.themeId);
+  useEffect(() => {
+    const was = mapped.current;
+    mapped.current = design.themeId;
+    if (ready && was !== design.themeId && getTheme(design.themeId).link) setPanel((p) => (p === "theme" ? "photo" : p));
+  }, [design.themeId, ready]);
 
   if (!ready) return <Loader label="Setting up the studio" />;
   if (phone) return <PhoneEditor start={asked} />;
