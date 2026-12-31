@@ -1,6 +1,7 @@
 "use client";
 import { Ban } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
+import { QuoteSwitch } from "@/components/Quotes";
 import { getCategory } from "@/designs/categories";
 import { type DesignKind, REGISTRY, getFrame, getProfile, getTheme, themeOf } from "@/designs/registry";
 import type { Palette as Colors } from "@/designs/types";
@@ -68,6 +69,8 @@ export function TextPanel({ design, update }: PanelProps) {
         <div className="flex flex-col gap-2">
           {getCategory(design.category).quotes.map((q) => <button key={q} aria-pressed={t.message === q} onClick={() => set("message", q)} className="min-h-11 rounded-xl bg-sunken px-3.5 py-2 text-left text-[15px] aria-pressed:bg-accent-soft aria-pressed:font-semibold">{q}</button>)}
         </div>
+        <QuoteSwitch design={design} update={update} className="mt-3 w-full" />
+        <p className="text-sm text-muted">A new one that fits the theme every 20 seconds, taking turns with a message you type yourself.</p>
       </div>
       <div className="grid grid-cols-2 gap-3">{field("nameA", "First name")}{field("nameB", "Second name")}</div>
       <div>

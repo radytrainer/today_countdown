@@ -2,6 +2,7 @@
 import { ArrowLeft, Check, Dices, Ellipsis, Image as ImageIcon, type LucideIcon, Maximize2, Palette, RotateCcw, Save, Share2, SwatchBook, Type, Undo2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { QuoteSwitch } from "@/components/Quotes";
 import { getCategory } from "@/designs/categories";
 import { THEMES, getTheme } from "@/designs/registry";
 import { type Design, TEXT_LIMITS, type TextField, createDesign, randomize, resolveText } from "@/lib/design";
@@ -213,6 +214,8 @@ function TextSheet({ design, update, done }: PanelProps & { done: ReactNode }) {
             <div className="flex flex-col gap-2">
               {getCategory(design.category).quotes.map((q) => <button key={q} aria-pressed={t.message === q} onClick={() => set("message", q)} className="min-h-12 rounded-xl bg-sunken px-3.5 py-2 text-left text-[15px] aria-pressed:bg-accent-soft aria-pressed:font-semibold">{q}</button>)}
             </div>
+            <QuoteSwitch design={design} update={update} className="mt-3 w-full" />
+            <p className="text-sm text-muted">A new one that fits the theme every 20 seconds, taking turns with a message you type yourself.</p>
           </>
         )}
         {part === "date" && (

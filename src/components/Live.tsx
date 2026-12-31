@@ -1,14 +1,16 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { type LucideIcon, Maximize2, Minimize2, Palette, Pencil, Share2, Sparkles, Type, X } from "lucide-react";
+import { type LucideIcon, Maximize2, Minimize2, Palette, Pencil, Quote, Share2, Sparkles, Type, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { showsQuotes } from "@/lib/quotes";
 import { useDraft } from "@/store";
 import { DesignCanvas } from "./DesignCanvas";
 import { ExportDialog } from "./ExportDialog";
 import { Welcome } from "./Extras";
 import { EffectPicker, Moments } from "./Moments";
 import { useReady } from "./Providers";
+import { QuoteSwitch, useQuote } from "./Quotes";
 import { Loader } from "./ui";
 import { usePhone } from "./usePhone";
 
@@ -40,6 +42,7 @@ export function Live() {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [controls, setControls] = useState(true);
   const [sharing, setSharing] = useState(false);
+  const { quote, next, seen } = useQuote(design, sharing);
   const [full, setFull] = useState(false);
   const [canFull, setCanFull] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -111,14 +114,19 @@ export function Live() {
     <div ref={box} className={`fixed inset-0 overflow-hidden bg-[#0a0610] ${controls ? "" : "cursor-none"}`} onPointerMove={(e) => { if (e.pointerType === "mouse") reveal(); }}>
       {size && (
         <button className="absolute inset-0 cursor-[inherit] focus-visible:outline-none" onClick={() => { if (menu) showMenu(false); else if (controls) setControls(false); else reveal(); }} aria-label={controls ? "Hide controls" : "Show controls"}>
-          <DesignCanvas design={design} ratio={size.h / size.w} live maxWidth={2560} label="Your live countdown" />
+          <DesignCanvas design={design} ratio={size.h / size.w} live message={quote} maxWidth={2560} label="Your live countdown" />
         </button>
       )}
       <Moments design={design} />
       <Welcome />
       {menu && controls && (
         <div className="absolute inset-x-0 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] mx-auto w-fit max-w-[min(94vw,46rem)] rounded-3xl border border-white/20 bg-black/60 p-3 shadow-2xl backdrop-blur-xl">
-          <p className="mb-2 px-1 text-sm text-white/80">Plays every minute, and bigger every hour</p>
+          <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-white/15 px-1 pb-2 text-white">
+            <QuoteSwitch dark design={design} update={update} className="max-sm:w-full" />
+            {/* Everything steps aside, so the new one can be read */}
+            {showsQuotes(design) && <button className="btn min-h-11 border border-white/25 px-4 text-[15px] hover:bg-white/15" onClick={() => { showMenu(false); setControls(false); next(); }}><Quote className="size-4" aria-hidden />Another quote</button>}
+          </div>
+          <p className="mb-2 px-1 text-sm text-white/80">Effects play every minute, and a bigger one every hour</p>
           <EffectPicker dark value={design.effect} onChange={(effect) => update({ effect })} className="overflow-x-auto pb-1 sm:flex-wrap" />
         </div>
       )}
@@ -148,7 +156,7 @@ export function Live() {
           </motion.div>
         )}
       </AnimatePresence>
-      {sharing && <ExportDialog design={design} open onClose={() => { setSharing(false); reveal(); }} initial="story" />}
+      {sharing && <ExportDialog design={seen} open onClose={() => { setSharing(false); reveal(); }} initial="story" />}
     </div>
   );
 }

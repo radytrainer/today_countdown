@@ -10,6 +10,7 @@ import { isWelcome, welcomeEnglish, welcomeKhmer } from "./extras";
 import { PRESETS } from "./export";
 import { FEATURES, KINDS } from "./features";
 import { getDayTime } from "./time";
+import { MAX_QUOTE, quotesFor, showsQuotes, shuffleQuotes } from "./quotes";
 import { createDesign, decodeDesign, encodeDesign, normalizeDesign, randomize, resolveText } from "./design";
 
 describe("registry", () => {
@@ -115,6 +116,34 @@ describe("registry", () => {
       expect(safe.x).toBeGreaterThanOrEqual(bleed.x);
       expect(safe.y + safe.h).toBeLessThanOrEqual(bleed.y + bleed.h);
     }
+  });
+});
+
+describe("quotes", () => {
+  const winter = new Date(2026, 11, 31), summer = new Date(2027, 6, 1);
+  const of = (themeId: string, now = winter) => quotesFor({ ...createDesign("single"), themeId }, now);
+  it("follow the theme: courage for provinces, the right feeling for moods", () => {
+    expect(of("cambodia-kep")).toEqual(of("cambodia-phnom-penh"));
+    expect(of("2027-family")).toEqual(of("theme-family"));
+    expect(new Set([...CATEGORIES.map((c) => of(`2027-${c.id}`).join()), of("cambodia-kep").join()]).size).toBe(11);
+  });
+  it("are short, never repeated, and speak of the new year only around it", () => {
+    const all = [...THEMES.filter((t) => t.collection === "2027").map((t) => t.id), "cambodia-kep"].flatMap((id) => of(id));
+    expect(new Set(all).size).toBe(all.length);
+    for (const q of all) expect(q.length, q).toBeLessThanOrEqual(MAX_QUOTE);
+    expect(of("cambodia-kep", summer).join()).not.toMatch(/new year/i);
+    expect(of("cambodia-kep").join()).toMatch(/new year/i);
+  });
+  it("come in random order without an immediate repeat", () => {
+    const list = of("2027-couple");
+    for (let i = 0; i < 50; i++) { const s = shuffleQuotes(list, list[0]); expect(s[0]).not.toBe(list[0]); expect([...s].sort()).toEqual([...list].sort()); }
+  });
+  it("can be switched off, also through a link, and respect an emptied message", () => {
+    const d = createDesign("couple");
+    expect(showsQuotes(d)).toBe(true);
+    expect(normalizeDesign({ category: "couple" })?.quotes).toBe(true);
+    expect(decodeDesign(encodeDesign({ ...d, quotes: false }))?.quotes).toBe(false);
+    expect(showsQuotes({ ...d, text: { message: "" } })).toBe(false);
   });
 });
 

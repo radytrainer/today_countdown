@@ -42,6 +42,8 @@ export interface Design {
   photoLook: "auto" | PhotoLook;
   /** What plays over the live countdown when the minute or hour changes. */
   effect: EffectChoice;
+  /** Quotes that fit the theme take turns with the message on the live countdown. */
+  quotes: boolean;
   /** Border around the names. "auto" follows the theme, once the user has typed a name. */
   nameStyle: NameStyle;
   nameSpot: "top" | "bottom";
@@ -72,6 +74,7 @@ export function createDesign(category: CategoryId): Design {
     photos: [],
     photoLook: "auto",
     effect: "auto",
+    quotes: true,
     nameStyle: "auto",
     nameSpot: "bottom",
     logo: null,
@@ -170,6 +173,7 @@ export function normalizeDesign(input: unknown): Design | null {
     photos,
     photoLook: PHOTO_LOOKS.find((l) => l === input.photoLook) ?? "auto",
     effect: input.effect === "off" ? "off" : EFFECTS.find((x) => x.id === (RENAMED[String(input.effect)] ?? input.effect))?.id ?? "auto",
+    quotes: input.quotes !== false,
     nameStyle: NAME_STYLES.find((s) => s.id === input.nameStyle)?.id ?? "auto",
     nameSpot: input.nameSpot === "top" ? "top" : "bottom",
     logo,
