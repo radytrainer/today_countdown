@@ -25,12 +25,12 @@ export interface Province {
   sky?: [from: number, color: string];
   /** For a landmark that reaches far down: the picture ends at this share of the height and the ground colour goes on below it. */
   ground?: number;
-  /** With `ground`: the landmark is as wide as its picture, so tall screens must not crop the sides, and wide ones use a longer version of the picture, "<name>-wide.webp". */
+  /** With `ground`: the landmark is as wide as its picture, so tall screens must not crop the sides. */
   whole?: true;
-  /** Wide screens show the landmark beside the layout. Its middle in the picture, which side it goes to, how much of the opposite edge is plain enough to repeat, and the height of the picture. */
-  aside?: [at: number, side: "left" | "right", plain: number, height: number];
+  /** Middle of the landmark in the picture, 0 left to 1 right, 0.5 when left out. Wide screens put it in the free space beside the words. */
+  at?: number;
   /** More pictures of the place. What is left out stays as in the province. */
-  views?: ({ id: string; src: string; credit?: PhotoCredit } & Pick<Province, "place" | "focus" | "palette" | "headline" | "message" | "sky" | "ground" | "aside" | "whole"> & Partial<Pick<Province, "layout">>)[];
+  views?: ({ id: string; src: string; credit?: PhotoCredit } & Pick<Province, "place" | "focus" | "palette" | "headline" | "message" | "sky" | "ground" | "at" | "whole"> & Partial<Pick<Province, "layout">>)[];
 }
 
 /** All 24 provinces and the capital. Neighbours in the list never share a layout. */
@@ -44,9 +44,9 @@ export const PROVINCES: Province[] = [
     views: [
       { id: "independence", src: "/scenes/phnom-penh/independence.webp", place: "Independence Monument", focus: [0.5, 0], sky: [0.25, "#a98587"], palette: ["#1f0d12", "#c08a86", "#fff0e0", "#ffbe6b", "#170a0c"], headline: "One more lap around", message: "Pink sky, warm lights, one midnight." },
       { id: "skyline", src: "/scenes/phnom-penh/skyline.webp", place: "City of Lights", focus: [0.5, 0.5], palette: ["#0a0626", "#1d1a86", "#f6f0ff", "#ffc93f", "#0a0626"], headline: "The whole city is awake", message: "Every light on the river is waiting for midnight." },
-      { id: "boulevard", src: "/scenes/phnom-penh/boulevard.webp", place: "Boulevard at Night", focus: [0.36, 0.5], palette: ["#030a1a", "#0c2a5c", "#f3f7ff", "#ffc62e", "#030a1a"], headline: "Meet me on the boulevard", message: "Gold lights, wide roads, one midnight." },
+      { id: "boulevard", src: "/scenes/phnom-penh/boulevard.webp", place: "Boulevard at Night", focus: [0.36, 0.5], at: 0.44, palette: ["#030a1a", "#0c2a5c", "#f3f7ff", "#ffc62e", "#030a1a"], headline: "Meet me on the boulevard", message: "Gold lights, wide roads, one midnight." },
       { id: "king-father", src: "/scenes/phnom-penh/king-father.webp", place: "King Father Memorial", focus: [0.5, 0], sky: [0.25, "#2d7d95"], palette: ["#1a0d10", "#3f9fb4", "#fff2df", "#ffb84d", "#120a10"], headline: "With gratitude", message: "Remembering those who came before us." },
-      { id: "wat-phnom", src: "/scenes/phnom-penh/wat-phnom.webp", place: "Wat Phnom", focus: [0.52, 0], sky: [0.2, "#4f86a8"], palette: ["#0a1c08", "#4f9be0", "#f8fff0", "#ffe063", "#0a1c08"], headline: "Where the city began", message: "The garden clock is counting too." },
+      { id: "wat-phnom", src: "/scenes/phnom-penh/wat-phnom.webp", place: "Wat Phnom", focus: [0.52, 0], at: 0.55, sky: [0.2, "#4f86a8"], palette: ["#0a1c08", "#4f9be0", "#f8fff0", "#ffe063", "#0a1c08"], headline: "Where the city began", message: "The garden clock is counting too." },
     ],
   },
   {
@@ -69,38 +69,38 @@ export const PROVINCES: Province[] = [
     description: "A giant year standing behind Ta Dambong at sunset.", tags: "statue legend sunset ta dambong",
   },
   {
-    id: "preah-sihanouk", name: "Preah Sihanouk", khmer: "ព្រះសីហនុ", place: "Koh Rong", layout: "horizon", focus: [0.5,0.5],
+    id: "preah-sihanouk", name: "Preah Sihanouk", khmer: "ព្រះសីហនុ", place: "Koh Rong", layout: "horizon", focus: [0.5,0.5], at: 0.6,
     palette: ["#06303d", "#2fb5c0", "#f4ffff", "#8df0e0", "#03181f"],
     headline: "Meet me on the island", message: "White sand first, resolutions later.",
     description: "A thin, wide year in the clouds over Koh Rong.", tags: "beach island sea koh rong",
   },
   {
-    id: "kampot", name: "Kampot", khmer: "កំពត", place: "Lok Yeay Mao, Bokor", layout: "pass", focus: [0.8, 0.5], cut: [0, 0.22, 1, 1],
+    id: "kampot", name: "Kampot", khmer: "កំពត", place: "Lok Yeay Mao, Bokor", layout: "pass", focus: [0.8, 0.5], at: 0.7, cut: [0, 0.22, 1, 1],
     palette: ["#14262e", "#6f9aa0", "#f6faf7", "#ffd48a", "#0a1418"],
     headline: "She keeps watch for us", message: "Fog on the mountain, pepper in the pan, no hurry.",
     description: "A ticket to the river, the mountain and the pepper farms, with five views to choose from.", tags: "mountain bokor pepper fog durian fruit seahorse old bridge river sunset lok yeay mao",
     // Supplied by the owner. Only the seahorse is signed
     views: [
-      { id: "durian", src: "/scenes/kampot/durian.webp", place: "Durian Roundabout", focus: [0.08, 0], ground: 0.76, aside: [0.51, "left", 0.17, 0.86], palette: ["#10213a", "#3f86cc", "#fffaf0", "#ffd166", "#1d3f1c"], headline: "Meet me at the big durian", message: "Sweet year, sharp spikes, no regrets." },
-      { id: "seahorse", src: "/scenes/kampot/seahorse.webp", place: "Golden Seahorse", focus: [0.5, 0.3], credit: { by: "Pheng Seng", title: "Golden seahorse, Kampot" }, aside: [0.4, "right", 0.18, 1.12], palette: ["#1c1220", "#e2946a", "#fff4e6", "#ffc65c", "#140c18"], headline: "Make a splash", message: "The seahorse, the clock and a pink evening sky." },
-      { id: "bokor", src: "/scenes/kampot/bokor.webp", place: "Bokor Mountain", focus: [0.3, 0.5], aside: [0.42, "left", 0.2, 1], palette: ["#062a38", "#2fb3cf", "#f1fdff", "#ffc9a3", "#04202b"], headline: "Above the clouds", message: "Cool air, thick fog, a new year coming up the road." },
-      { id: "old-bridge", src: "/scenes/kampot/old-bridge.webp", place: "Old Bridge", focus: [0.5, 0], ground: 0.82, aside: [0.7, "right", 0.25, 0.9], palette: ["#2a1206", "#f3a13a", "#fff5e2", "#ffd479", "#1c0b04"], headline: "Last sunset, old bridge", message: "Watch the sun go down, then stay for midnight." },
+      { id: "durian", src: "/scenes/kampot/durian.webp", place: "Durian Roundabout", focus: [0.08, 0], ground: 0.76, palette: ["#10213a", "#3f86cc", "#fffaf0", "#ffd166", "#1d3f1c"], headline: "Meet me at the big durian", message: "Sweet year, sharp spikes, no regrets." },
+      { id: "seahorse", src: "/scenes/kampot/seahorse.webp", place: "Golden Seahorse", focus: [0.5, 0.3], at: 0.36, credit: { by: "Pheng Seng", title: "Golden seahorse, Kampot" }, palette: ["#1c1220", "#e2946a", "#fff4e6", "#ffc65c", "#140c18"], headline: "Make a splash", message: "The seahorse, the clock and a pink evening sky." },
+      { id: "bokor", src: "/scenes/kampot/bokor.webp", place: "Bokor Mountain", focus: [0.3, 0.5], at: 0.42, palette: ["#062a38", "#2fb3cf", "#f1fdff", "#ffc9a3", "#04202b"], headline: "Above the clouds", message: "Cool air, thick fog, a new year coming up the road." },
+      { id: "old-bridge", src: "/scenes/kampot/old-bridge.webp", place: "Old Bridge", focus: [0.5, 0], at: 0.6, ground: 0.82, palette: ["#2a1206", "#f3a13a", "#fff5e2", "#ffd479", "#1c0b04"], headline: "Last sunset, old bridge", message: "Watch the sun go down, then stay for midnight." },
     ],
   },
   {
-    id: "kep", name: "Kep", khmer: "កែប", place: "Kep Beach", layout: "reflection", focus: [0.76, 0.5], cut: [0.4, 0.03, 0.91, 0.955],
+    id: "kep", name: "Kep", khmer: "កែប", place: "Kep Beach", layout: "reflection", focus: [0.76, 0.5], at: 0.65, cut: [0.4, 0.03, 0.91, 0.955],
     palette: ["#0c3440", "#5fa3a8", "#fff9ec", "#ffc58a", "#0f5c86"],
     headline: "Crab for dinner", message: "Pepper crab, warm water and the last sunset of the year.",
     description: "The year stands on the horizon and ripples in the sea behind the boats.", tags: "sea crab beach coast statue road hills island",
     // Supplied by the owner, no credit recorded
     views: [
-      { id: "crab", src: "/scenes/kep/crab.webp", place: "Kep Crab Statue", layout: "shore", focus: [0.38, 0], sky: [0.28, "#1c86de"], ground: 0.89, aside: [0.5, "right", 0.17, 0.8], palette: ["#062a44", "#2f9be6", "#ffffff", "#ffd84f", "#0b5a8c"], headline: "Claws up for the new year", message: "Pepper crab first, fireworks after." },
-      { id: "beach", src: "/scenes/kep/beach.webp", place: "Kep Beach Road", layout: "shore", focus: [0.35, 0], sky: [0.2, "#aebbdc"], palette: ["#0a2f3a", "#2b8f9c", "#fffdf6", "#ffd79a", "#1b5a66"], headline: "One long lazy beach", message: "Sand, sea and a whole year to look forward to." },
-      { id: "road", src: "/scenes/kep/road.webp", place: "Road to the Sea", layout: "shore", focus: [0.5, 0], sky: [0.2, "#7fd0dc"], palette: ["#08260f", "#58b7c4", "#fbfff2", "#ffe066", "#14481f"], headline: "Follow the road to the sea", message: "Green hills on both sides, a new year straight ahead." },
+      { id: "crab", src: "/scenes/kep/crab.webp", place: "Kep Crab Statue", layout: "shore", focus: [0.38, 0], at: 0.42, sky: [0.28, "#1c86de"], ground: 0.89, palette: ["#062a44", "#2f9be6", "#ffffff", "#ffd84f", "#0b5a8c"], headline: "Claws up for the new year", message: "Pepper crab first, fireworks after." },
+      { id: "beach", src: "/scenes/kep/beach.webp", place: "Kep Beach Road", layout: "shore", focus: [0.35, 0], at: 0.45, sky: [0.2, "#aebbdc"], palette: ["#0a2f3a", "#2b8f9c", "#fffdf6", "#ffd79a", "#1b5a66"], headline: "One long lazy beach", message: "Sand, sea and a whole year to look forward to." },
+      { id: "road", src: "/scenes/kep/road.webp", place: "Road to the Sea", layout: "shore", focus: [0.5, 0], at: 0.56, sky: [0.2, "#7fd0dc"], palette: ["#08260f", "#58b7c4", "#fbfff2", "#ffe066", "#14481f"], headline: "Follow the road to the sea", message: "Green hills on both sides, a new year straight ahead." },
     ],
   },
   {
-    id: "koh-kong", name: "Koh Kong", khmer: "កោះកុង", place: "Tatai River", layout: "cover", focus: [0.5,0.5],
+    id: "koh-kong", name: "Koh Kong", khmer: "កោះកុង", place: "Tatai River", layout: "cover", focus: [0.5,0.5], at: 0.7,
     palette: ["#08251d", "#3f8f6a", "#f3fff8", "#9fe8b4", "#04130f"],
     headline: "Where the forest meets the sea", message: "Mangroves, waterfalls and very little signal.",
     description: "A magazine cover from the edge of the Cardamom forest.", tags: "forest river mangrove waterfall",
@@ -112,7 +112,7 @@ export const PROVINCES: Province[] = [
     description: "The province in giant Khmer lettering, rising behind the temple at dusk.", tags: "temple lake tonle bati flowers lobster statue river",
     // Supplied by the owner, no credit recorded
     views: [
-      { id: "lobster", src: "/scenes/takeo/lobster.webp", place: "River Lobster Statue", layout: "banner", focus: [0.5, 0], sky: [0.3, "#6db4e8"], ground: 0.8, whole: true, aside: [0.948, "right", 0.42, 0.56], palette: ["#07283c", "#4aa3de", "#fffaf0", "#ffc53d", "#0f5f8f"], headline: "Big claws, bigger wishes", message: "Fresh from the river, just in time for midnight." },
+      { id: "lobster", src: "/scenes/takeo/lobster.webp", place: "River Lobster Statue", layout: "banner", focus: [0.5, 0], sky: [0.3, "#6db4e8"], ground: 0.8, whole: true, palette: ["#07283c", "#4aa3de", "#fffaf0", "#ffc53d", "#0f5f8f"], headline: "Big claws, bigger wishes", message: "Fresh from the river, just in time for midnight." },
     ],
   },
   {
@@ -128,8 +128,8 @@ export const PROVINCES: Province[] = [
     description: "A ticket to the waterfall, the pine forest and the mountains, with three views to choose from.", tags: "waterfall forest kirirom pine pine forest pool kirirom viewpoint cliff",
     // Supplied by the owner, no credit recorded
     views: [
-      { id: "pines", src: "/scenes/kampong-speu/pines.webp", place: "Pine Forest Pool", focus: [0.5, 0], ground: 0.68, aside: [0.5, "right", 0.24, 0.78], palette: ["#0c2a22", "#7f9f86", "#fbfff6", "#ffe14a", "#0a1d17"], headline: "Slow down under the pines", message: "Clean air, tall trees and nowhere to be until midnight." },
-      { id: "viewpoint", src: "/scenes/kampong-speu/viewpoint.webp", place: "Mountain Viewpoint", focus: [0.14, 0], ground: 0.67, aside: [0.36, "left", 0.3, 0.9], palette: ["#0b3036", "#7fc0cf", "#fafffd", "#c9f07a", "#08242a"], headline: "Come up and look ahead", message: "Green all the way to the horizon, and a new year behind it." },
+      { id: "pines", src: "/scenes/kampong-speu/pines.webp", place: "Pine Forest Pool", focus: [0.5, 0], ground: 0.68, palette: ["#0c2a22", "#7f9f86", "#fbfff6", "#ffe14a", "#0a1d17"], headline: "Slow down under the pines", message: "Clean air, tall trees and nowhere to be until midnight." },
+      { id: "viewpoint", src: "/scenes/kampong-speu/viewpoint.webp", place: "Mountain Viewpoint", focus: [0.14, 0], at: 0.4, ground: 0.67, palette: ["#0b3036", "#7fc0cf", "#fafffd", "#c9f07a", "#08242a"], headline: "Come up and look ahead", message: "Green all the way to the horizon, and a new year behind it." },
     ],
   },
   {
@@ -163,7 +163,7 @@ export const PROVINCES: Province[] = [
     description: "The Mekong at dusk from the bridge into the youngest province.", tags: "bridge mekong river dusk",
   },
   {
-    id: "prey-veng", name: "Prey Veng", khmer: "ព្រៃវែង", place: "Neak Loeung Bridge", layout: "horizon", focus: [0.5,0.5],
+    id: "prey-veng", name: "Prey Veng", khmer: "ព្រៃវែង", place: "Neak Loeung Bridge", layout: "horizon", focus: [0.5,0.5], at: 0.62,
     palette: ["#0f1d36", "#5d82b5", "#f7faff", "#ffd17d", "#070f1e"],
     headline: "Cross over with me", message: "Long river, longer bridge, brand new year.",
     description: "The great Mekong bridge under a thin, wide year.", tags: "bridge mekong river rice",
@@ -175,7 +175,7 @@ export const PROVINCES: Province[] = [
     description: "A ticket to the open countryside of the southeast.", tags: "water sky countryside southeast",
   },
   {
-    id: "kratie", name: "Kratie", khmer: "ក្រចេះ", place: "Kampi dolphin boats", layout: "cinema", focus: [0.4, 0.5],
+    id: "kratie", name: "Kratie", khmer: "ក្រចេះ", place: "Kampi dolphin boats", layout: "cinema", focus: [0.4, 0.5], at: 0.6,
     palette: ["#100b18", "#1d1529", "#f7f2ff", "#ffc531", "#050308"],
     headline: "Cut the engine and listen", message: "The river dolphins come up when everyone goes quiet.",
     description: "A film still from the yellow boats of the Mekong dolphin pools.", tags: "mekong dolphin sunset river",
@@ -199,7 +199,7 @@ export const PROVINCES: Province[] = [
     description: "Bousra Waterfall as the cover star.", tags: "waterfall elephants hills green",
   },
   {
-    id: "preah-vihear", name: "Preah Vihear", khmer: "ព្រះវិហារ", place: "Preah Vihear Temple", layout: "temple", focus: [0.5,0.5], cut: [0, 0.185, 0.86, 0.84],
+    id: "preah-vihear", name: "Preah Vihear", khmer: "ព្រះវិហារ", place: "Preah Vihear Temple", layout: "temple", focus: [0.5,0.5], at: 0.62, cut: [0, 0.185, 0.86, 0.84],
     palette: ["#141a2e", "#7888a8", "#fdf8ec", "#f3cf8c", "#0a0d19"],
     headline: "The edge of the sky", message: "Five hundred meters up, with nothing in the way.",
     description: "The cliff-top temple of Preah Vihear.", tags: "temple cliff mountain unesco",
@@ -232,32 +232,29 @@ function credit(c: Ctx, a: ThemeArgs, known: PhotoCredit | null) {
   shadow(c, 8, alpha(a.p.bg, 0.9), 0, 0, () => text(c, ["Photo: " + by, license].filter(Boolean).join(", "), 1000, y, { font: a.body, size: 20, color: alpha(a.p.ink, 0.85), align: "right", max: 960 }));
 }
 
-/** The landmark in the free space next to the layout. The plain edge of its picture, mirrored back and forth, fills the rest. */
-function beside(c: Ctx, { bleed: b, p }: ThemeArgs, photo: Picture, [at, side, plain, height]: NonNullable<Province["aside"]>, sky?: Province["sky"]) {
-  const y = b.y + (sky ? b.h * sky[0] : 0), h = b.h * height, k = h / photo.height, w = photo.width * k, right = b.x + b.w;
-  const x = side === "right" ? Math.max((1000 + right) / 2 - w * at, right - w) : Math.min(b.x / 2 - w * at, b.x);
-  const strip = photo.width * plain, sw = strip * k;
-  for (let i = 0; side === "right" ? x - sw * i > b.x : x + w + sw * i < right; i++) group(c, () => {
-    // Every other strip is turned round, so each one meets its neighbour with the same edge
-    const flip = i % 2 === 0, left = side === "right" ? x - sw * (i + 1) : x + w + sw * i;
-    c.translate(flip ? left + sw : left, 0);
+/** Wide screens: the whole picture at full height, untouched, with its landmark in the free space beside the words. Only the side behind the words is darkened. */
+function beside(c: Ctx, { bleed: b, p }: ThemeArgs, photo: Picture, at: number, focusY: number) {
+  const right = b.x + b.w, room = right - 1000;
+  const k = Math.max(b.h / photo.height, (room * 1.12) / photo.width), w = photo.width * k, h = photo.height * k;
+  const x = Math.max(1000 + room / 2 - w * at, right - w), y = b.y - (h - b.h) * focusY;
+  // Behind the words the picture goes on as its own mirror image
+  for (let i = 0; x - w * (i - 1) > b.x; i++) group(c, () => {
+    const flip = i % 2 === 1;
+    c.translate(x - w * i + (flip ? w : 0), 0);
     c.scale(flip ? -1 : 1, 1);
-    c.drawImage(photo, side === "right" ? 0 : photo.width - strip, 0, strip, photo.height, -1, y, sw + 2, h);
+    c.drawImage(photo, -0.5, y, w + 1, h);
   });
-  c.drawImage(photo, x, y, w, h);
-  if (sky) {
-    fillBox(c, { ...b, h: y - b.y + 1 }, sky[1]);
-    fillBox(c, { x: b.x, y, w: b.w, h: h * 0.2 }, lin(c, 0, y, 0, y + h * 0.2, [[0, sky[1]], [1, alpha(sky[1], 0)]]));
-  }
-  const end = Math.min(y + h, b.y + b.h);
-  fillBox(c, { x: b.x, y: end - b.h * 0.3, w: b.w, h: b.h * 0.3 + 1 }, lin(c, 0, end - b.h * 0.3, 0, end, [[0, alpha(p.bg, 0)], [1, p.bg]]));
-  if (end < b.y + b.h) fillBox(c, { x: b.x, y: end, w: b.w, h: b.y + b.h - end + 1 }, p.bg);
+  const end = 1000 + room * 0.36;
+  fillBox(c, { ...b, w: end - b.x }, lin(c, b.x, 0, end, 0, [[0, alpha(p.bg, 0.97)], [0.5, alpha(p.bg, 0.92)], [0.78, alpha(p.bg, 0.55)], [1, alpha(p.bg, 0)]]));
 }
 
 function build(d: Province, src = `/scenes/cambodia/${d.id}.webp`, known: PhotoCredit | null = CREDITS[d.id] ?? null): ThemeDef {
-  const { fonts, khmer, portrait, draw, flat, backdrop }: Layout = LAYOUTS[d.layout];
+  const layout: Layout = LAYOUTS[d.layout];
+  const { fonts, khmer, portrait, draw, flat, backdrop } = layout;
+  // Layouts that build a scene around the landmark keep it on wide screens, unless they name a stand-in
+  const side = layout.side?.() ?? (flat || backdrop || d.front ? null : layout);
   const [bg, bg2, ink, accent, accent2] = d.palette;
-  const front = d.whole ? src.replace(".webp", "-wide.webp") : d.night ? `/scenes/cambodia/${d.id}-night.webp` : d.front || backdrop ? `/scenes/cambodia/${d.id}-front.webp` : undefined;
+  const front = d.night ? `/scenes/cambodia/${d.id}-night.webp` : d.front || backdrop ? `/scenes/cambodia/${d.id}-front.webp` : undefined;
   return {
     // The status is only a fallback; picking a province keeps the one the user already has
     id: `cambodia-${d.id}`, collection: "cambodia", category: "family",
@@ -266,13 +263,16 @@ function build(d: Province, src = `/scenes/cambodia/${d.id}.webp`, known: PhotoC
     scene: { src, focus: d.focus, front },
     words: { headline: d.headline, message: d.message, nameA: "", nameB: "" },
     palette: { bg, bg2, ink, accent, accent2 },
-    photoInside: flat, fonts, extraFont: { spec: khmer, sample: `${d.khmer}០១២៣៤៥៦៧៨៩` }, portrait,
+    photoInside: flat, fonts, extraFont: { spec: khmer, sample: `${d.khmer}០១២៣៤៥៦៧៨៩` }, portrait, beside: !!side,
     background(c, a) {
+      if (a.beside) {
+        fillBox(c, a.bleed, a.p.bg);
+        return a.photo ? beside(c, a, a.photo, d.at ?? 0.5, d.focus[1]) : undefined;
+      }
       if (backdrop) return backdrop(c, a, d);
       if (flat) return fillBox(c, a.bleed, lin(c, 0, a.bleed.y, 0, a.bleed.y + a.bleed.h, [[0, a.p.bg2], [0.6, a.p.bg]]));
       fillBox(c, a.bleed, lin(c, 0, a.bleed.y, 0, a.bleed.y + a.bleed.h, [[0, a.p.bg2], [1, a.p.accent2]]));
       const b = a.bleed;
-      if (d.aside && a.photo && b.x + b.w > 1260) return beside(c, a, (d.whole && a.cut) || a.photo, d.aside, d.whole && d.sky);
       if (d.sky && a.photo) {
         const [from, color] = d.sky, { width, height } = a.photo;
         const top = b.y + b.h * from, room = b.h * ((d.ground ?? 1) - from), h = d.whole ? Math.min(room, (b.w * height) / width) : room, k = Math.max(b.w / width, h / height);
@@ -294,7 +294,7 @@ function build(d: Province, src = `/scenes/cambodia/${d.id}.webp`, known: PhotoC
       a.scene();
     },
     draw(c, a) {
-      draw(c, a, d);
+      (a.beside && side ? side.draw : draw)(c, a, d);
       credit(c, a, known);
     },
   };

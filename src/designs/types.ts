@@ -77,12 +77,16 @@ export interface ThemeArgs {
   own?: (box: Box) => void;
   /** Where the names or logo below the layout end. Unset when nothing is there. */
   under?: number;
+  /** Wide screens: the layout stands in a column on the left and the photo fills the rest. See ThemeDef.beside. */
+  beside: boolean;
   /** True when the user replaced the background with a photo. */
   hasPhoto: boolean;
 }
 export interface ThemeDef extends BaseDef {
   /** A user's background photo goes into the layout's own picture window instead of behind everything. */
   photoInside?: boolean;
+  /** On wide screens the words move to the left, so nothing covers the photo. */
+  beside?: boolean;
   scene?: Scene;
   /** Other pictures to choose from. Each is the whole theme again, with colours, words and credit that suit its picture. */
   views?: { id: string; label: string; theme: ThemeDef }[];

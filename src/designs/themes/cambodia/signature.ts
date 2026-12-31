@@ -83,6 +83,7 @@ export const cinema: Layout = {
   fonts: { display: { family: "Space Mono", weight: 700 }, body: { family: "Space Grotesk", weight: 500 } },
   khmer: KOULEN,
   flat: true,
+  side: () => shore,
   portrait: ({ H }) => ({ x: 872, y: H - 444, r: 116 }),
   draw(c, a, d) {
     const { H, p, display, body, bleed: b } = a;
@@ -181,6 +182,7 @@ const potY = (H: number) => Math.max(H * 0.38 + 34, 470);
 export const reflection: Layout = {
   fonts: { display: { family: "Anton" }, body: { family: "Space Grotesk", weight: 500 } },
   khmer: KOULEN,
+  side: () => shore,
   portrait: ({ H }) => ({ x: 874, y: H - 432, r: 118 }),
   backdrop(c, a, d) {
     const b = a.bleed;
@@ -223,7 +225,8 @@ export const shore: Layout = {
   portrait: reflection.portrait,
   draw(c, a, d) {
     const { H, p, display, body, bleed: b } = a;
-    const line = b.y + b.h * 0.375;
+    // A welcome or names above push the layout down; in its own column it need not follow the photo
+    const line = Math.max(b.y + b.h * 0.375, a.beside ? 430 : 0);
     shade(c, a, "top", 0.42, p.bg, 0.62);
     shade(c, a, "bottom", 0.56, p.bg, 0.98);
     const size = Math.min(500, (line - 186) / 0.87);

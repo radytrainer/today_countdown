@@ -84,7 +84,10 @@ function drawPoster(c: Ctx, H: number, d: Design, time: DayTime, shots: Shot[], 
   inWindow(c, win, () => {
     const { bleed } = win;
     const p = { ...theme.palette, ...d.colors.theme };
-    const extras = planExtras(c, d, time, [t.nameA, t.nameB], p, win.safe, scenes.logo);
+    // Themes with a landmark leave it free on wide screens: the words get an upright column on the left
+    const beside = !!theme.beside && !frame && H < 800 && d.background.kind === "theme";
+    const column = beside ? { ...win.safe, w: Math.min(win.safe.h * 0.8, 440) } : win.safe;
+    const extras = planExtras(c, d, time, [t.nameA, t.nameB], p, column, scenes.logo, win.safe);
     const safe = extras.room;
     const words = extras.styled ? { ...t, nameA: "", nameB: "" } : t;
     c.save();
@@ -98,7 +101,7 @@ function drawPoster(c: Ctx, H: number, d: Design, time: DayTime, shots: Shot[], 
     const area = { x: (bleed.x - ox) / k - 2, y: (bleed.y - oy) / k - 2, w: bleed.w / k + 4, h: bleed.h / k + 4 };
     const inside = !!theme.photoInside && d.background.kind === "photo" && !!shots.length;
     const custom = !inside && d.background.kind !== "theme" && (d.background.kind !== "photo" || !!shots.length);
-    const args = { H: artH, bleed: area, p, display: getFont(d.fontId)?.spec ?? theme.fonts.display, body: theme.fonts.body, time, text: words, hasPhoto: custom && d.background.kind === "photo",
+    const args = { H: artH, bleed: area, beside, p, display: getFont(d.fontId)?.spec ?? theme.fonts.display, body: theme.fonts.body, time, text: words, hasPhoto: custom && d.background.kind === "photo",
       under: safe.y + safe.h < win.safe.y + win.safe.h - 1 ? (win.safe.y + win.safe.h - oy) / k : undefined,
       photo: scene.photo,
       cut: custom ? null : scene.front,

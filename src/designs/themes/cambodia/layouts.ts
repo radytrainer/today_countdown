@@ -14,6 +14,8 @@ export interface Layout {
   /** Replaces the plain photo. Skipped when the user picks another background. */
   backdrop?(c: Ctx, a: ThemeArgs, d: Place): void;
   draw(c: Ctx, a: ThemeArgs, d: Place): void;
+  /** Stands in for this layout on wide screens, where the whole photo goes beside the words. Must use the same fonts. */
+  side?(): Layout;
 }
 type Align = "left" | "center" | "right";
 

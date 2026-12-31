@@ -85,8 +85,14 @@ describe("registry", () => {
     const [temple, lobster] = getTheme("cambodia-takeo").views!;
     expect([temple.id, lobster.id]).toEqual(["", "lobster"]);
     for (const key of ["place", "scene", "palette", "words"] as const) expect(lobster.theme[key], key).not.toEqual(temple.theme[key]);
-    for (const file of [lobster.theme.scene!.src, lobster.theme.scene!.front!]) for (const src of [file, file.replace(".webp", "-sm.webp")]) expect(existsSync(`public${src}`), src).toBe(true);
+    const file = lobster.theme.scene!.src;
+    for (const src of [file, file.replace(".webp", "-sm.webp")]) expect(existsSync(`public${src}`), src).toBe(true);
     expect([!!temple.theme.credit, !!lobster.theme.credit]).toEqual([true, false]);
+  });
+  it("shows the whole photo beside the words on wide screens, except in scenes built around their landmark", () => {
+    const kept = ["battambang", "takeo", "kampong-chhnang", "pursat", "banteay-meanchey"];
+    for (const t of CAMBODIA) expect(!!t.beside, t.id).toBe(!kept.includes(t.id.replace("cambodia-", "")));
+    for (const t of CAMBODIA) for (const v of t.views?.slice(1) ?? []) expect(v.theme.beside, `${t.id} ${v.id}`).toBe(true);
   });
   it("has a frame and an avatar for every province, with pictures that exist", () => {
     for (const list of [FRAMES.slice(10), PROFILES.filter((d) => d.id.startsWith("profile-cambodia-"))]) {

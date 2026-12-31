@@ -130,9 +130,11 @@ export function nameLook(d: Design, def: AnyDef): NameLook | null {
 }
 
 /** Plans the strips inside a safe area. `room` is what is left for the theme. */
-export function planExtras(c: Ctx, d: Design, time: DayTime, names: string[], p: Palette, safe: Box, logo: Picture | null | undefined): { room: Box; styled: boolean; paint(): void } {
+export function planExtras(c: Ctx, d: Design, time: DayTime, names: string[], p: Palette, safe: Box, logo: Picture | null | undefined, screen = safe): { room: Box; styled: boolean; paint(): void } {
   const theme = themeOf(d);
-  const wide = safe.w / safe.h > 1.45;
+  // `safe` is narrower than the screen when the words stand beside a photo
+  const split = screen.w > safe.w;
+  const wide = screen.w / screen.h > 1.45;
   const u = Math.min(safe.w, safe.h * 1.15) / 1000, gap = 26 * u;
   const jobs: (() => void)[] = [];
   let top = 0, bottom = 0;
@@ -144,16 +146,16 @@ export function planExtras(c: Ctx, d: Design, time: DayTime, names: string[], p:
 
   // The logo first, at the outer edge
   let badge: Plate | null = null, spot = d.logo?.spot ?? "auto";
-  if (spot === "auto") spot = wide ? "top-left" : "top-center";
+  if (spot === "auto") spot = split ? "top-right" : wide ? "top-left" : "top-center";
   if (logo && d.logo) {
-    badge = logoPlate(c, logo, d.logo, !onLight(spot.startsWith("top")), (wide ? 150 : d.logo.clear ? 118 : 150) * u * d.logo.size, Math.min(safe.w * (wide ? 0.2 : 0.62), 420 * u * d.logo.size));
+    badge = logoPlate(c, logo, d.logo, !onLight(spot.startsWith("top")), (wide ? 150 : d.logo.clear ? 118 : 150) * u * d.logo.size, Math.min(screen.w * (wide ? 0.2 : split ? 0.3 : 0.62), 420 * u * d.logo.size));
     const [v, side] = spot.split("-");
     const plate = badge;
-    const x = side === "left" ? safe.x : side === "right" ? safe.x + safe.w - plate.w : safe.x + (safe.w - plate.w) / 2;
+    const x = side === "left" ? safe.x : side === "right" ? screen.x + screen.w - plate.w : safe.x + (safe.w - plate.w) / 2;
     const y = v === "top" ? safe.y + plate.h / 2 : safe.y + safe.h - plate.h / 2;
     jobs.push(() => plate.draw(x, y));
     // On wide screens the corners are free
-    if (!(wide && side !== "center")) { if (v === "top") top += plate.h + gap; else bottom += plate.h + gap; }
+    if (!(split ? side === "right" : wide && side !== "center")) { if (v === "top") top += plate.h + gap; else bottom += plate.h + gap; }
   }
   if (isWelcome(time)) {
     const h = 172 * u, y = safe.y + top, light = luminance(p.accent) > 0.3 ? p.accent : "#ffd76a";
