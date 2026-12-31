@@ -1,5 +1,6 @@
-import { type Ctx, alpha, fillBox, group, lin, shadow, text } from "@/lib/draw/core";
-import type { PhotoCredit, Picture, ThemeArgs, ThemeDef } from "../../types";
+import { type Ctx, alpha, fillBox, lin, shadow, text } from "@/lib/draw/core";
+import type { PhotoCredit, ThemeArgs, ThemeDef } from "../../types";
+import { besidePhoto } from "../2027/photo";
 import { CREDITS } from "./credits";
 import { LAYOUTS as SHARED, type Layout } from "./layouts";
 import { SIGNATURE } from "./signature";
@@ -232,22 +233,6 @@ function credit(c: Ctx, a: ThemeArgs, known: PhotoCredit | null) {
   shadow(c, 8, alpha(a.p.bg, 0.9), 0, 0, () => text(c, ["Photo: " + by, license].filter(Boolean).join(", "), 1000, y, { font: a.body, size: 20, color: alpha(a.p.ink, 0.85), align: "right", max: 960 }));
 }
 
-/** Wide screens: the whole picture at full height, untouched, with its landmark in the free space beside the words. Only the side behind the words is darkened. */
-function beside(c: Ctx, { bleed: b, p }: ThemeArgs, photo: Picture, at: number, focusY: number) {
-  const right = b.x + b.w, room = right - 1000;
-  const k = Math.max(b.h / photo.height, (room * 1.12) / photo.width), w = photo.width * k, h = photo.height * k;
-  const x = Math.max(1000 + room / 2 - w * at, right - w), y = b.y - (h - b.h) * focusY;
-  // Behind the words the picture goes on as its own mirror image
-  for (let i = 0; x - w * (i - 1) > b.x; i++) group(c, () => {
-    const flip = i % 2 === 1;
-    c.translate(x - w * i + (flip ? w : 0), 0);
-    c.scale(flip ? -1 : 1, 1);
-    c.drawImage(photo, -0.5, y, w + 1, h);
-  });
-  const end = 1000 + room * 0.36;
-  fillBox(c, { ...b, w: end - b.x }, lin(c, b.x, 0, end, 0, [[0, alpha(p.bg, 0.97)], [0.5, alpha(p.bg, 0.92)], [0.78, alpha(p.bg, 0.55)], [1, alpha(p.bg, 0)]]));
-}
-
 function build(d: Province, src = `/scenes/cambodia/${d.id}.webp`, known: PhotoCredit | null = CREDITS[d.id] ?? null): ThemeDef {
   const layout: Layout = LAYOUTS[d.layout];
   const { fonts, khmer, portrait, draw, flat, backdrop } = layout;
@@ -267,7 +252,7 @@ function build(d: Province, src = `/scenes/cambodia/${d.id}.webp`, known: PhotoC
     background(c, a) {
       if (a.beside) {
         fillBox(c, a.bleed, a.p.bg);
-        return a.photo ? beside(c, a, a.photo, d.at ?? 0.5, d.focus[1]) : undefined;
+        return a.photo ? besidePhoto(c, a, a.photo, d.at ?? 0.5, d.focus[1]) : undefined;
       }
       if (backdrop) return backdrop(c, a, d);
       if (flat) return fillBox(c, a.bleed, lin(c, 0, a.bleed.y, 0, a.bleed.y + a.bleed.h, [[0, a.p.bg2], [0.6, a.p.bg]]));

@@ -186,6 +186,15 @@ describe("designs", () => {
     // A saved frame is remembered for the day frames come back
     expect(normalizeDesign({ category: "couple", frameId: "frame-couple" })?.frameId).toBe("frame-couple");
   });
+  it("shows falling in love, broken heart and in a relationship with real photos, whole on wide screens", () => {
+    const love = THEMES.slice(25).filter((t) => ["fall-in-love", "broken-heart", "in-relationship"].includes(t.category));
+    expect(love).toHaveLength(6);
+    expect(new Set(love.map((t) => t.scene?.src)).size).toBe(6);
+    for (const t of love) {
+      expect(t.beside, t.id).toBe(true);
+      for (const src of [t.scene!.src, t.scene!.front].filter((x) => x !== undefined)) for (const x of [src, src.replace(".webp", "-sm.webp")]) expect(existsSync(`public${x}`), x).toBe(true);
+    }
+  });
   it("has words for the foot under a large photo in every avatar", () => {
     for (const d of PROFILES) expect(d.sign?.word ?? d.extraFont?.sample, d.id).toMatch(/^[\u1780-\u17ff\u200b]+$/);
   });

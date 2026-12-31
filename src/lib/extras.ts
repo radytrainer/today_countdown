@@ -19,8 +19,8 @@ export const welcomeEnglish = (year: number) => `Welcome ${year}`;
 export const isWelcome = (t: DayTime) => t.year === TARGET_YEAR && t.dayOfYear <= 31;
 
 /** Light themes that are light where the names go: at the foot, and at the top. */
-const LIGHT_FOOT = ["theme-single", "theme-crush", "theme-fall-in-love"];
-const LIGHT_TOP = ["theme-single", "theme-crush", "theme-fall-in-love", "theme-family", "theme-in-relationship"];
+const LIGHT_FOOT = ["theme-single", "theme-crush"];
+const LIGHT_TOP = ["theme-single", "theme-crush", "theme-family"];
 const LOVE = ["couple", "crush", "fall-in-love", "in-relationship", "long-distance"];
 
 const KHMER = /[\u1780-\u17ff]/;

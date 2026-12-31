@@ -29,7 +29,7 @@ Vercel recognises Next.js by itself: no settings, environment variables or datab
 | Path | What it holds |
 | --- | --- |
 | `src/designs/themes/2027/` | The 2027 edition: ten photographic themes |
-| `src/designs/{themes,frames,profiles}/` | The illustrated classics, frames and profile pictures, one file each |
+| `src/designs/{themes,frames,profiles}/` | The classics (seven illustrated, three with photos), frames and profile pictures, one file each |
 | `public/scenes/` | Photos, small versions (`-sm`) and foreground cut-outs (`-front`) |
 | `src/designs/registry.ts` | The lists that galleries, search, studio and export read from |
 | `src/designs/categories.ts` | The ten statuses with their default words and quotes |
@@ -95,11 +95,14 @@ The Cambodian photos are credited in `src/designs/themes/cambodia/credits.ts`. T
 | --- | --- | --- |
 | Summit | [Matterhorn sunset 2016 (Unsplash)](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg) | Sam Ferrara samferrara |
 | Last Light | [Ocean sunset 1 (Unsplash)](https://commons.wikimedia.org/wiki/File:Ocean_sunset_1_%28Unsplash%29.jpg) | Gabriel Garcia Marengo gabrielgm |
-| The Clearing | [Storm (Unsplash)](https://commons.wikimedia.org/wiki/File:Storm_%28Unsplash%29.jpg) | Dave Lord davelord |
+| After the Rain | [Rainy day at the lakes (Unsplash)](https://commons.wikimedia.org/wiki/File:Rainy_day_at_the_lakes_%28Unsplash%29.jpg) | Daniel Hansen danielcph |
 | Same Sky | [Milky Way Big Sur (Unsplash)](https://commons.wikimedia.org/wiki/File:Milky_Way_Big_Sur_%28Unsplash%29.jpg) | Robson Hatsukami Morgan robsonhmorgan |
 | First Bloom | [Pink-blossom-bunch-spring (Unsplash)](https://commons.wikimedia.org/wiki/File:Pink-blossom-bunch-spring_%28Unsplash%29.jpg) | Gariele Wright itsgariele |
-| The Invitation | [Pink-blossom-kyoto (Unsplash)](https://commons.wikimedia.org/wiki/File:Pink-blossom-kyoto_%28Unsplash%29.jpg) | Sidney Chiang ccsidney |
+| Red Roses | [Wet rose bouquet (Unsplash)](https://commons.wikimedia.org/wiki/File:Wet_rose_bouquet_%28Unsplash%29.jpg) | João Silas joaosilas |
 | Full Moon | [Full moon over Mainz (Unsplash)](https://commons.wikimedia.org/wiki/File:Full_moon_over_Mainz_%28Unsplash%29.jpg) | Fabian Oelkers foemedia |
 | Golden Range | [Sunset in the mountains (Unsplash)](https://commons.wikimedia.org/wiki/File:Sunset_in_the_mountains_%28Unsplash%29.jpg) | Sergey Pesterev (sickle) |
 | Midnight Crew | [Ryan Wong 2015 (Unsplash)](https://commons.wikimedia.org/wiki/File:Ryan_Wong_2015_%28Unsplash%29.jpg) | Ryan Wong provenwong |
-| The Sequel | [Two women ocean sunset (Unsplash)](https://commons.wikimedia.org/wiki/File:Two_women_ocean_sunset_%28Unsplash%29.jpg) | Jeremy Bishop tidesinourveins |
+| Dusk for Two | [Kyrgyzstan (Unsplash)](https://commons.wikimedia.org/wiki/File:Kyrgyzstan_%28Unsplash%29.jpg) | Oziel Gómez ozgomz |
+| Rainy Window | [Rainy Window (Unsplash)](https://commons.wikimedia.org/wiki/File:Rainy_Window_%28Unsplash%29.jpg) | Takemaru Hirai takemaru |
+| Golden Hour | [The Kiss (Unsplash)](https://commons.wikimedia.org/wiki/File:The_Kiss_%28Unsplash%29.jpg) | frank mckenna frankiefoto |
+| Swing Over the Sea | [Walking on water (Unsplash)](https://commons.wikimedia.org/wiki/File:Walking_on_water_%28Unsplash%29.jpg) | Azrul Aziz roy23 |

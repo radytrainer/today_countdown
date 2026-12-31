@@ -1,39 +1,35 @@
-import { alpha, digits, fillBox, lin, para, text } from "@/lib/draw/core";
+import { alpha, digits, lin, shadow } from "@/lib/draw/core";
 import type { ThemeDef } from "../../types";
-import { headlineOf, onPhoto, shade, units, yearOf } from "./kit";
+import { shade, yearOf } from "./kit";
+import { type Stand, besidePhoto, closing, cornerPortrait, stand, standing, topLine } from "./photo";
 
-/** Film poster. The title sets behind the two leads; the countdown is the premiere date. */
+const STAND: Stand = { at: 0.505, keep: 0.6, above: 0.6 };
+
+/** Two people holding on at dusk, with the sun between them and the year behind. */
 export const inRelationship2027: ThemeDef = {
   id: "2027-in-relationship", collection: "2027", category: "in-relationship",
-  name: "The Sequel",
-  description: "A film poster at blue hour. You two are the leads, and part two opens at midnight.",
-  tags: ["cinema", "ocean", "dusk", "romantic"],
-  scene: { src: "/scenes/pair.webp", front: "/scenes/pair-front.webp", focus: [0.49, 0.5] },
-  words: { headline: "Part two is even better", message: "Same leads. Bigger adventure. No spoilers." },
-  palette: { bg: "#2A3A4E", bg2: "#E8A36B", ink: "#FFF8EF", accent: "#FFC896", accent2: "#0A1017" },
-  fonts: { display: { family: "Bodoni Moda", weight: 700 }, body: { family: "Jost", weight: 300 } },
-  portrait: (a) => ({ x: 500, y: onPhoto(a, 0.575), r: 100 }),
+  name: "Dusk for Two",
+  description: "A real sunset, two people holding on, and the year rising behind them.",
+  tags: ["couple", "sunset", "dusk", "romantic", "silhouette"],
+  scene: { src: "/scenes/love/dusk.webp", front: "/scenes/love/dusk-front.webp", focus: [0.505, 0.5] },
+  words: { headline: "Still my favorite place", message: "Right here, with you, when the year turns." },
+  palette: { bg: "#1A0E1C", bg2: "#6B5A8C", ink: "#FFF6EE", accent: "#FFB98A", accent2: "#0E060C" },
+  fonts: { display: { family: "Anton" }, body: { family: "Space Grotesk", weight: 500 } },
+  portrait: cornerPortrait, beside: true,
   background(c, a) {
-    fillBox(c, a.bleed, lin(c, 0, a.bleed.y, 0, a.bleed.y + a.bleed.h, [[0, a.p.bg], [0.55, a.p.bg2], [0.6, a.p.bg], [1, a.p.accent2]]));
-    a.scene();
-    shade(c, a, "top", 0.45, a.p.accent2, 0.55);
+    if (a.beside && a.photo) return besidePhoto(c, a, a.photo, 0.505);
+    stand(c, a, STAND, "#5C527F", a.p.accent2);
+    shade(c, a, "bottom", 0.42, a.p.accent2, 0.9);
   },
   draw(c, a) {
-    const { H, p, display, body, time, text: t } = a;
-    const cast = [t.nameA, t.nameB].filter(Boolean);
-    cast.forEach((n, i) => text(c, n, cast.length > 1 ? 250 + i * 500 : 500, 46, { font: body, size: 46, color: p.ink, align: "center", max: 440, ls: 0.04 }));
-    para(c, headlineOf(a), 500, H * 0.15, { font: { ...display, style: "italic" }, size: 72, color: p.ink, width: 900, lines: 2, align: "center", anchor: "middle", lh: 1.1 });
-    const y = Math.max(onPhoto(a, 0.385), H * 0.15 + 215);
-    digits(c, yearOf(a), 500, y, { font: display, size: 470, max: 1010, color: lin(c, 0, y - 170, 0, y + 190, [[0, p.ink], [1, p.accent]]) });
-    a.scene("front");
-    shade(c, a, "bottom", 0.4, p.accent2, 0.96);
-
-    const list = units(a);
-    const foot = H - (t.milestone ? 48 : 0);
-    const base = foot - Math.max(0, para(c, t.message, 500, foot - 4, { font: body, size: 36, color: p.ink, width: 900, lines: 2, align: "center", anchor: "bottom" }) - 45);
-    text(c, time.newYear.arrived ? "Now showing" : "Opens in", 500, base - 268, { font: body, size: 40, color: p.accent, align: "center" });
-    digits(c, list.map(([n]) => n).join(":"), 500, base - 180, { font: display, size: 150, color: p.ink, max: 960, sep: 0.42 });
-    text(c, list.map(([, l]) => l).join("   "), 500, base - 74, { font: body, size: 32, color: alpha(p.ink, 0.9), align: "center" });
-    text(c, t.milestone, 500, H - 2, { font: body, size: 32, color: p.accent, align: "center", max: 960 });
+    const { H, p, display, time } = a;
+    topLine(c, a, time.dateLong);
+    const box = !a.beside && a.photo && !a.hasPhoto ? standing(a, a.photo, STAND) : null;
+    // Low enough for the heads to overlap it
+    const y = Math.max(a.hasPortrait ? 432 : 272, box ? Math.min(box.y + box.h * 0.27, H * 0.42) : H * 0.24);
+    shadow(c, 40, alpha(p.bg, 0.35), 0, 8, () => digits(c, yearOf(a), 500, y, { font: display, size: 460, max: 1020, color: lin(c, 0, y - 150, 0, y + 150, [[0, p.ink], [1, p.accent]]) }));
+    if (box && a.cut) c.drawImage(a.cut, box.x, box.y, box.w, box.h);
+    if (box) shade(c, a, "bottom", H < 1150 ? 0.68 : 0.42, p.accent2, 0.94);
+    closing(c, a, { num: { ...a.body, weight: 700 }, numSize: 146, head: { ...a.body, weight: 700 }, headSize: 68 });
   },
 };

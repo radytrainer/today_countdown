@@ -1,53 +1,34 @@
-import { type Ctx, alpha, digits, fill, fillBox, lin, para, shadow, stroke, text } from "@/lib/draw/core";
+import { alpha, digits, lin, shadow } from "@/lib/draw/core";
 import type { ThemeDef } from "../../types";
-import { headlineOf, namesOf, units, yearOf } from "./kit";
+import { shade, yearOf } from "./kit";
+import { type Stand, besidePhoto, closing, cornerPortrait, stand, standing, topLine } from "./photo";
 
-function arch(c: Ctx, x: number, y: number, w: number, h: number) {
-  const r = w / 2;
-  c.moveTo(x, y + h);
-  c.lineTo(x, y + r);
-  c.arc(x + r, y + r, r, Math.PI, 0);
-  c.lineTo(x + w, y + h);
-  c.closePath();
-}
+const STAND: Stand = { at: 0.54, keep: 0.62, above: 0.42 };
 
-/** Letterpress invitation resting on a weeping cherry tree. */
+/** Red roses after rain, on black. The year stands behind the flowers. */
 export const fallInLove2027: ThemeDef = {
   id: "2027-fall-in-love", collection: "2027", category: "fall-in-love",
-  name: "The Invitation",
-  description: "An arched card on cherry blossom, inviting one person to one new year.",
-  tags: ["blossom", "invitation", "pink", "elegant"],
-  scene: { src: "/scenes/kyoto.webp", focus: [0.5, 0.5] },
-  words: { headline: "Spend it with me", message: "Dress warmly. Stay past midnight." },
-  palette: { bg: "#FFF8F3", bg2: "#C98FA0", ink: "#4A1E2D", accent: "#B23A62", accent2: "#2B1820" },
-  fonts: { display: { family: "Great Vibes" }, body: { family: "Bodoni Moda", weight: 600 } },
-  portrait: ({ H }) => ({ x: 500, y: H * 0.088, r: Math.min(74, H * 0.05) }),
+  name: "Red Roses",
+  description: "Real roses, still wet from the rain, with the year standing behind them.",
+  tags: ["roses", "flowers", "red", "elegant", "dark"],
+  scene: { src: "/scenes/love/roses.webp", front: "/scenes/love/roses-front.webp", focus: [0.54, 0.5] },
+  words: { headline: "I fell, and I stayed", message: "One more midnight, and I still choose you." },
+  palette: { bg: "#1B1218", bg2: "#7E0F1E", ink: "#FFF3EE", accent: "#FF9A94", accent2: "#0E090C" },
+  fonts: { display: { family: "Bodoni Moda", weight: 600 }, body: { family: "Jost", weight: 500 } },
+  portrait: cornerPortrait, beside: true,
   background(c, a) {
-    fillBox(c, a.bleed, lin(c, 0, a.bleed.y, 0, a.bleed.y + a.bleed.h, [[0, a.p.bg2], [1, a.p.accent2]]));
-    a.scene();
+    if (a.beside && a.photo) return besidePhoto(c, a, a.photo, 0.54);
+    stand(c, a, STAND, "#221820", a.p.accent2);
+    shade(c, a, "bottom", 0.5, a.p.accent2, 0.96);
   },
   draw(c, a) {
-    const { H, p, display, body, text: t } = a;
-    const x = 118, w = 764, y = 4, h = H - 8;
-    shadow(c, 70, alpha(p.accent2, 0.65), 0, 26, () => fill(c, p.bg, () => arch(c, x, y, w, h)));
-    stroke(c, alpha(p.accent, 0.65), 2.5, () => arch(c, x + 24, y + 24, w - 48, h - 48));
-    stroke(c, alpha(p.accent, 0.35), 1.5, () => arch(c, x + 34, y + 34, w - 68, h - 68));
-
-    const mid = { align: "center" as const };
-    const s = Math.min(1, H / 1230);
-    text(c, namesOf(a), 500, H * (a.hasPortrait ? 0.183 : 0.17), { ...mid, font: body, size: 38 * s, color: p.ink, max: 430 });
-    para(c, headlineOf(a), 500, H * 0.29, { ...mid, font: display, size: 116 * s, color: p.accent, width: 640, lines: 2, lh: 0.95, anchor: "middle" });
-    digits(c, yearOf(a), 500, H * 0.475, { font: body, size: 236 * s, color: p.ink, max: 620 });
-    text(c, "January the first, at midnight", 500, H * 0.59, { ...mid, font: { ...body, style: "italic" }, size: 36 * s, color: p.ink, max: 600 });
-    stroke(c, alpha(p.accent, 0.6), 2, () => { c.moveTo(430, H * 0.625); c.lineTo(570, H * 0.625); });
-
-    const list = units(a);
-    const col = 580 / list.length;
-    list.forEach(([n, l], i) => {
-      const cx = 210 + col * (i + 0.5);
-      digits(c, n, cx, H * 0.702, { font: body, size: 100 * s, color: p.accent, max: col - 24 });
-      text(c, l, cx, H * 0.702 + 82 * s, { ...mid, font: { ...body, style: "italic" }, size: 30 * s, color: p.ink });
-    });
-    para(c, [t.message, t.milestone].filter(Boolean).join("\n"), 500, H - 64, { ...mid, font: body, size: 32 * s, color: p.ink, width: 600, lines: 3, anchor: "bottom", lh: 1.35 });
+    const { H, p, display, time } = a;
+    topLine(c, a, time.dateLong);
+    const box = !a.beside && a.photo && !a.hasPhoto ? standing(a, a.photo, STAND) : null;
+    const y = Math.max(a.hasPortrait ? 390 : 262, box ? Math.min(box.y + box.h * 0.25, H * 0.34) : H * 0.24);
+    shadow(c, 40, alpha(p.accent2, 0.6), 0, 8, () => digits(c, yearOf(a), 500, y, { font: display, size: 460, max: 1010, color: lin(c, 0, y - 160, 0, y + 170, [[0, p.ink], [1, p.accent]]) }));
+    if (box && a.cut) c.drawImage(a.cut, box.x, box.y, box.w, box.h);
+    if (box) shade(c, a, "bottom", 0.42, p.accent2, 0.92);
+    closing(c, a, { align: "center", numSize: 138, head: { ...display, style: "italic" }, headSize: 78 });
   },
 };

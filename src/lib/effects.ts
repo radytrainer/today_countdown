@@ -35,6 +35,9 @@ const SUITS: Record<string, readonly EffectId[]> = {
   "2027-family": ["butterflies", "lanterns", "smoke"],
   "2027-friend": ["fireworks", "confetti", "spotlights"],
   "2027-in-relationship": ["hearts", "butterflies", "lanterns"],
+  "theme-broken-heart": ["rain", "lightning", "smoke"],
+  "theme-fall-in-love": ["hearts", "petals", "butterflies"],
+  "theme-in-relationship": ["lanterns", "hearts", "butterflies"],
 };
 const PLACES: readonly EffectId[] = ["butterflies", "petals", "smoke", "lanterns", "rain", "fireflies", "stars"];
 
