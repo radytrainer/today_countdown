@@ -1,11 +1,12 @@
 "use client";
-import { ArrowRight, ImagePlus, Quote } from "lucide-react";
+import { ArrowRight, WandSparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { CATEGORIES, getCategory } from "@/designs/categories";
 import { CAMBODIA } from "@/designs/themes/cambodia";
 import { type AnyDef, type DesignKind, REGISTRY, THEMES } from "@/designs/registry";
-import { createDesign, designTitle } from "@/lib/design";
+import { type Design, createDesign, designTitle } from "@/lib/design";
 import { FEATURES, KINDS } from "@/lib/features";
 import { getDayTime } from "@/lib/time";
 import { useDraft, useLibrary } from "@/store";
@@ -16,13 +17,58 @@ import { useNow } from "./useNow";
 
 /** Provinces have a row of their own. */
 const MOODS = THEMES.filter((t) => !t.place);
-const railClass = "rail -mx-4 mt-5 px-4 pb-8 sm:-mx-6 sm:gap-5 sm:px-6 lg:-mx-10 lg:px-10";
+const railBase = "rail -mx-4 mt-6 px-4 pb-8 sm:-mx-6 sm:gap-5 sm:px-6";
+const railClass = `${railBase} lg:-mx-10 lg:scroll-px-10 lg:px-10`;
+const lift = "shadow-card transition-transform duration-300 group-hover:-translate-y-1.5";
+
+function Heading({ title, href, link }: { title: string; href?: string; link?: string }) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <h2 className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.1] font-bold tracking-tight">{title}</h2>
+      {href && <Link href={href} className="flex min-h-11 shrink-0 items-center gap-1 font-semibold text-accent">{link}<ArrowRight className="size-4" /></Link>}
+    </div>
+  );
+}
+
+function Card({ design, view, title, note, onClick, round, className = "" }: { design: Design; view?: (typeof kindView)[DesignKind]; title: string; note: string; onClick: () => void; round?: boolean; className?: string }) {
+  return (
+    <li className={`shrink-0 snap-start ${className}`}>
+      <button className="group block w-full text-left" onClick={onClick}>
+        <DesignCanvas design={design} {...view} label="" className={`${lift} ${round ? "rounded-full" : "rounded-2xl"}`} />
+        <span className="mt-3 block truncate font-bold">{title}</span>
+        <span className="block truncate text-sm text-muted">{note}</span>
+      </button>
+    </li>
+  );
+}
+
+/** The chosen design as it really looks on a monitor, a phone and in a post. */
+function Screens({ action }: { action: ReactNode }) {
+  const design = useDraft((s) => s.design);
+  const ready = useReady();
+  return (
+    <section className="grid items-center gap-10 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:gap-16 lg:py-28">
+      <div>
+        <h2 className="text-[clamp(2rem,4vw,3.5rem)] leading-[1.05] font-bold tracking-tight">One countdown, every screen</h2>
+        <p className="mt-4 max-w-[44ch] text-lg text-muted">Open it on your phone, the office monitor or the projector at the party. Add your names, a photo or a logo, then save it as a picture to post.</p>
+        {action}
+      </div>
+      <div className="relative pr-[9%] pb-[13%] pl-[5%]">
+        {ready && <>
+          <DesignCanvas design={design} ratio={0.5625} live label="Your countdown on a monitor" className="rounded-xl shadow-card ring-[5px] ring-[#17111c] sm:rounded-2xl sm:ring-8" />
+          <DesignCanvas design={design} live label="Your countdown as a post" className="!absolute bottom-0 left-0 w-[25%] rounded-lg shadow-card ring-4 ring-bg sm:rounded-xl" />
+          <DesignCanvas design={design} ratio={2.05} live label="Your countdown on a phone" className="!absolute right-0 bottom-0 w-[21%] rounded-[clamp(0.8rem,2vw,1.7rem)] shadow-card ring-4 ring-[#17111c] sm:ring-[6px]" />
+        </>}
+      </div>
+    </section>
+  );
+}
 
 export function HomeSections() {
   const router = useRouter();
   const ready = useReady();
   const now = useNow();
-  const replace = useDraft((s) => s.replace);
+  const { replace, update } = useDraft();
   const items = useLibrary((s) => s.items);
   const day = now ? getDayTime(new Date(now)).dayOfYear : 0;
   // A new mix every day, from different moods
@@ -32,38 +78,25 @@ export function HomeSections() {
   });
   const mood = CATEGORIES[day % 10];
   const quote = mood.quotes[Math.floor(day / 10) % mood.quotes.length];
+  /** Opens the studio on this design. Words and photos the user already added stay. */
+  const start = (kind: DesignKind, def: AnyDef) => {
+    update((d) => ({
+      ...(!def.place && { category: def.category }),
+      ...(kind === "theme" ? { themeId: def.id, view: "" } : kind === "frame" ? { frameId: def.id } : { profileId: def.id }),
+      colors: { ...d.colors, [kind]: {} },
+    }));
+    router.push(`/studio?panel=${kind}`);
+  };
 
   return (
     <div className="page">
-      <section className="pt-12 lg:pt-16">
-        <h2 className="text-3xl font-bold tracking-tight">Featured today</h2>
-        <ul className={`${railClass} items-end`}>
-          {ready && featured.map(([kind, def]) => (
-            <li key={def.id} className="w-40 shrink-0 snap-start sm:w-52">
-              <Link href={`/${kind}s`} className="group block">
-                <DesignCanvas design={sampleFor(kind, def)} {...kindView[kind]} label="" className={`shadow-card transition-transform duration-300 group-hover:-translate-y-1.5 ${kind === "profile" ? "rounded-full" : "rounded-2xl"}`} />
-                <span className="mt-3 block truncate font-bold">{def.name}</span>
-                <span className="block truncate text-sm text-muted">{subtitleOf(def)} {kind === "profile" ? "profile picture" : kind}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Screens action={<Link href="/studio" className="btn-primary mt-7 min-h-12 px-6 text-base"><WandSparkles className="size-5" />Make it yours</Link>} />
 
-      <section className="pt-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-3xl font-bold tracking-tight">Count down from your province</h2>
-          <Link href="/themes?edition=cambodia" className="flex min-h-11 shrink-0 items-center gap-1 font-semibold text-accent">All 25<ArrowRight className="size-4" /></Link>
-        </div>
-        <ul className={railClass}>
-          {ready && Array.from({ length: 8 }, (_, i) => CAMBODIA[(day * 8 + i) % CAMBODIA.length]).map((def) => (
-            <li key={def.id} className="w-40 shrink-0 snap-start sm:w-52">
-              <Link href="/themes?edition=cambodia" className="group block">
-                <DesignCanvas design={sampleFor("theme", def)} {...kindView.theme} label="" className="rounded-2xl shadow-card transition-transform duration-300 group-hover:-translate-y-1.5" />
-                <span className="mt-3 block truncate font-bold">{def.name}</span>
-                <span className="block truncate text-sm text-muted">{def.place}</span>
-              </Link>
-            </li>
+      <section>
+        <Heading title="Count down from your province" href="/themes?edition=cambodia" link="All 25" />
+        <ul className={`${railBase} lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0`}>
+          {ready && Array.from({ length: 5 }, (_, i) => CAMBODIA[(day * 5 + i) % CAMBODIA.length]).map((def) => (
+            <Card key={def.id} design={sampleFor("theme", def)} view={kindView.theme} title={def.name} note={def.place ?? ""} onClick={() => start("theme", def)} className="w-52 sm:w-60 lg:w-auto" />
           ))}
         </ul>
         {KINDS.length > 1 && (
@@ -74,37 +107,32 @@ export function HomeSections() {
         )}
       </section>
 
-      <section className="pt-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-3xl font-bold tracking-tight">Recently created</h2>
-          {items.length > 0 && <Link href="/saved" className="flex min-h-11 items-center gap-1 font-semibold text-accent">See all<ArrowRight className="size-4" /></Link>}
-        </div>
-        {ready && items.length > 0 ? (
-          <ul className={railClass}>
-            {items.slice(0, 8).map((d) => (
-              <li key={d.id} className="w-40 shrink-0 snap-start sm:w-52">
-                <button className="group block w-full text-left" onClick={() => { replace(d); router.push("/studio"); }}>
-                  <DesignCanvas design={d} label="" className="rounded-2xl shadow-card transition-transform duration-300 group-hover:-translate-y-1.5" />
-                  <span className="mt-3 block truncate font-bold">{designTitle(d)}</span>
-                  <span className="block truncate text-sm text-muted">{getCategory(d.category).label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="mt-5 flex flex-col items-start gap-4 rounded-3xl bg-sunken p-6 sm:flex-row sm:items-center sm:p-8">
-            <ImagePlus className="size-8 shrink-0 text-accent" aria-hidden />
-            <p className="flex-1 text-lg">Nothing saved yet. Your designs will be kept here, on this device.</p>
-            <Link href="/studio" className="btn-primary">Make the first one</Link>
-          </div>
-        )}
+      <section className="pt-10 lg:pt-16">
+        <Heading title="Or start from a feeling" href="/themes" link="All themes" />
+        <ul className={`${railClass} items-end`}>
+          {ready && featured.map(([kind, def]) => (
+            <Card key={def.id} design={sampleFor(kind, def)} view={kindView[kind]} round={kind === "profile"} title={def.name} note={subtitleOf(def)} onClick={() => start(kind, def)} className="w-40 sm:w-52" />
+          ))}
+        </ul>
       </section>
 
-      <section className="my-12 rounded-[2rem] bg-accent-soft p-7 sm:p-12 lg:my-16">
-        <Quote className="size-9 fill-accent text-accent" aria-hidden />
-        <h2 className="sr-only">Quote of the day</h2>
-        <blockquote className="mt-4 min-h-20 max-w-[24ch] font-display text-[clamp(1.75rem,4.4vw,3.25rem)] leading-tight font-bold">{day ? quote : ""}</blockquote>
-        <button className="btn-primary mt-7" onClick={() => { replace({ ...createDesign(mood.id), text: { message: quote } }); router.push("/studio?panel=text"); }}>Put this on a countdown</button>
+      {ready && items.length > 0 && (
+        <section className="pt-10 lg:pt-16">
+          <Heading title="Recently created" href="/saved" link="See all" />
+          <ul className={railClass}>
+            {items.slice(0, 8).map((d) => (
+              <Card key={d.id} design={d} title={designTitle(d)} note={getCategory(d.category).label} onClick={() => { replace(d); router.push("/studio"); }} className="w-40 sm:w-52" />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="my-12 grid gap-8 rounded-[1.75rem] bg-accent-soft p-7 sm:p-12 lg:my-20 lg:grid-cols-[1fr_auto] lg:items-end lg:p-16">
+        <div>
+          <h2 className="font-sans text-base font-semibold text-accent">Quote of the day</h2>
+          <blockquote className="mt-3 min-h-20 max-w-[22ch] font-display text-[clamp(1.9rem,4.8vw,3.75rem)] leading-[1.08] font-bold tracking-tight text-balance">{day ? quote : ""}</blockquote>
+        </div>
+        <button className="btn-primary min-h-12 justify-self-start px-6 text-base" onClick={() => { replace({ ...createDesign(mood.id), text: { message: quote } }); router.push("/studio?panel=text"); }}>Put this on a countdown</button>
       </section>
     </div>
   );

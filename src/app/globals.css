@@ -77,7 +77,12 @@ dialog[open] { animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-/* Status chips on photography: glass until chosen */
-.hero-chips .chip { border-color: rgb(255 255 255 / 0.32); background: rgb(20 12 28 / 0.42); color: #fff; backdrop-filter: blur(12px); }
-.hero-chips .chip:hover { background: rgb(255 255 255 / 0.2); }
-.hero-chips .chip[aria-pressed="true"] { border-color: #fff; background: #fff; color: #1d1322; }
+/* The home page photo melts into the section colour: downwards on phones, towards the clock on wide screens */
+.hero-photo { mask-image: linear-gradient(to bottom, #000 45%, rgb(0 0 0 / 0.25) 82%, transparent); }
+.hero-shade { background: linear-gradient(to bottom, transparent 18%, rgb(8 5 14 / 0.62) 58%); }
+.hero-caption { text-shadow: 0 1px 3px rgb(0 0 0 / 0.55), 0 2px 22px rgb(0 0 0 / 0.75); }
+@media (min-width: 64rem) {
+  .hero-photo { mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.55) 28%, #000 55%), linear-gradient(to bottom, #000 48%, rgb(0 0 0 / 0.12) 82%, transparent); mask-composite: intersect; }
+  .hero-shade { background: radial-gradient(75% 60% at 92% 66%, rgb(8 5 14 / 0.72), transparent); }
+  .place-strip { mask-image: linear-gradient(to right, transparent, #000 2.2rem, #000 calc(100% - 5rem), transparent); }
+}

@@ -4,15 +4,17 @@ import { Dices, Maximize2, WandSparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getCategory } from "@/designs/categories";
 import { THEMES, themeOf } from "@/designs/registry";
+import { PROVINCES } from "@/designs/themes/cambodia";
 import { randomize } from "@/lib/design";
 import { welcomeEnglish, welcomeKhmer } from "@/lib/extras";
 import { TARGET_YEAR, formatClock, getDayTime, localTimeZone } from "@/lib/time";
 import { useDraft, usePrefs } from "@/store";
-import { DesignCanvas } from "./DesignCanvas";
 import { openLive } from "./Live";
+import { PlacePicker } from "./PlacePicker";
 import { useReady } from "./Providers";
 import { useNow } from "./useNow";
-import { CategoryChips } from "./ui";
+
+const MOUL = { fontFamily: "Moul", fontWeight: 400 };
 
 function Digit({ d }: { d: string }) {
   return (
@@ -24,83 +26,101 @@ function Digit({ d }: { d: string }) {
   );
 }
 
-/** Full-bleed scenery from the chosen status, with the year and the clock set straight on the photo. */
-export function Hero() {
-  const router = useRouter();
+/** The clock and the day drawn as 24 hours. Kept apart so that only this part repaints every second. */
+function Clock({ accent }: { accent: string }) {
   const now = useNow();
   const ready = useReady();
   const hour12 = usePrefs((s) => s.hour12);
-  const { design, setCategory, replace } = useDraft();
   const date = new Date(now);
   const t = getDayTime(date);
   const ny = t.newYear;
   const on = now > 0 && ready;
   // Once the new year is here, the clock shows what is left of today
   const left = ny.arrived ? t : ny;
+  const pct = Math.floor(t.progress * 100);
+  const units: [string, string][] = [...(ny.days ? [[String(ny.days), "Days"] as [string, string]] : []), [on ? left.hh : "--", "Hours"], [on ? left.mm : "--", "Minutes"], [on ? left.ss : "--", "Seconds"]];
+  return (
+    <>
+      <p className="min-h-5 text-sm font-medium text-white/80 sm:min-h-6 sm:text-base">
+        {on && <>{t.weekday}, {t.dateLong}, <span className="tabular-nums">{formatClock(date, hour12)}</span> <span className="ml-1 max-sm:sr-only">{localTimeZone().replace(/_/g, " ")}</span></>}
+      </p>
+      <h1 className="mt-1.5 text-[clamp(1.6rem,3.2vw,2.75rem)] leading-tight font-bold tracking-tight sm:mt-3">
+        {on && ny.arrived ? <><span lang="km" className="block leading-[1.7]" style={MOUL}>{welcomeKhmer(t.year)}</span>{welcomeEnglish(t.year)}</> : `${TARGET_YEAR} starts in`}
+      </h1>
+      <div role="timer" aria-label={on ? ny.arrived ? `${t.hours} hours and ${t.minutes} minutes left in today` : `${ny.days} days, ${ny.hours} hours and ${ny.minutes} minutes until ${TARGET_YEAR}` : "Countdown"} className="mt-3 flex gap-[clamp(0.75rem,3.4vw,2.75rem)] sm:mt-5">
+        {units.map(([n, label]) => (
+          <div key={label} aria-hidden>
+            <span className={`-ml-[0.03em] flex font-display leading-[0.86] font-extrabold tracking-tight ${units.length > 3 ? "text-[clamp(2.4rem,14vw,7rem)] lg:text-[min(6.6vw,17vh,7rem)]" : "text-[clamp(4rem,21.5vw,10rem)] lg:text-[min(10.6vw,24vh,11rem)]"}`}>{[...n].map((d, k) => <Digit key={k} d={d} />)}</span>
+            <span className="mt-2 block text-sm font-medium text-white/80 sm:mt-3 sm:text-base">{label}</span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 max-w-2xl sm:mt-8">
+        <div className="flex h-4 items-end gap-[3px] sm:h-6 sm:gap-1" role="progressbar" aria-label="How much of today has passed" aria-valuenow={on ? pct : 0} aria-valuemin={0} aria-valuemax={100}>
+          {Array.from({ length: 24 }, (_, h) => {
+            const part = on ? Math.min(1, Math.max(0, t.progress * 24 - h)) : 0;
+            return <span key={h} className={`relative flex-1 overflow-hidden rounded-[2px] bg-white/20 ${h % 6 ? "h-3/5" : "h-full"}`}><span className="absolute inset-y-0 left-0" style={{ width: `${part * 100}%`, background: accent }} /></span>;
+          })}
+        </div>
+        <p className="mt-2 min-h-5 text-sm text-white/80 tabular-nums sm:text-base">{on && (ny.arrived ? `Time left in today. ${pct}% has passed.` : `${pct}% of the day has passed. ${ny.days ? "" : `It is the last one of ${t.year}.`}`)}</p>
+      </div>
+    </>
+  );
+}
+
+/** The countdown, set beside the picture of the chosen place or mood. The section takes its colour from that theme. */
+export function Hero() {
+  const router = useRouter();
+  const ready = useReady();
+  const { design, replace } = useDraft();
   const category = getCategory(design.category);
   const theme = themeOf(design);
+  const province = PROVINCES.find((p) => design.themeId === `cambodia-${p.id}`);
   // Classic themes have no photo, so the status lends its own
   const scene = theme.scene ?? THEMES.find((x) => x.scene && x.category === design.category)!.scene!;
   const headline = theme.words?.headline ?? category.headline;
-  const pct = Math.floor(t.progress * 100);
-  const units: [string, string][] = [...(ny.days || !on ? [[on ? String(ny.days) : "--", "Days"] as [string, string]] : []), [on ? left.hh : "--", "Hours"], [on ? left.mm : "--", "Minutes"], [on ? left.ss : "--", "Seconds"]];
+  const { credit } = theme;
+  // Any palette becomes a deep background and a light accent, so white text is always readable
+  const accent = `oklch(from ${theme.palette.accent} 0.84 min(c, 0.16) h)`;
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#120d17] text-white">
-      <AnimatePresence initial={false}>
-        {ready && (
-          <motion.picture key={scene.src} className="absolute inset-0 -z-10" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.1, ease: "easeOut" }}>
-            <source media="(max-width: 700px)" srcSet={scene.src.replace(".webp", "-sm.webp")} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={scene.src} alt="" className="size-full object-cover" style={{ objectPosition: `${scene.focus[0] * 100}% ${scene.focus[1] * 100}%` }} />
-          </motion.picture>
-        )}
-      </AnimatePresence>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(10_6_16/0.92),rgb(10_6_16/0.5)_45%,rgb(10_6_16/0.38))] lg:bg-[linear-gradient(to_top,rgb(10_6_16/0.88),transparent_55%),linear-gradient(to_right,rgb(10_6_16/0.72),rgb(10_6_16/0.28)_62%,transparent)]" />
+    <section className="relative isolate overflow-hidden bg-[#120d17] text-white transition-colors duration-1000" style={ready ? { backgroundColor: `oklch(from ${theme.palette.bg} 0.19 min(c, 0.055) h)` } : undefined}>
+      <div className="hero-photo absolute inset-x-0 top-0 -z-10 h-[21rem] sm:h-[34rem] lg:left-auto lg:h-full lg:w-[62%]">
+        <AnimatePresence initial={false}>
+          {ready && (
+            <motion.picture key={scene.src} className="absolute inset-0" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}>
+              <source media="(max-width: 700px)" srcSet={scene.src.replace(".webp", "-sm.webp")} />
+              {/* The small copy from the strip below shows until the large one has arrived */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={scene.src} alt="" className="size-full bg-cover object-cover" style={{ objectPosition: `${scene.focus[0] * 100}% ${scene.focus[1] * 100}%`, backgroundPosition: `${scene.focus[0] * 100}% ${scene.focus[1] * 100}%`, backgroundImage: `url("${scene.src.replace(".webp", "-sm.webp")}")` }} />
+            </motion.picture>
+          )}
+        </AnimatePresence>
+        <div className="hero-shade absolute inset-0" />
+      </div>
 
-      <div className="page grid gap-x-16 gap-y-8 pt-7 pb-8 lg:min-h-[calc(100dvh-4.1rem)] lg:grid-cols-[minmax(0,1fr)_21.5rem] lg:content-between lg:pt-10 lg:pb-9">
-        <div className="flex min-w-0 flex-col">
-          <p className="min-h-6 text-[15px] font-medium sm:text-base">
-            {on && <>{t.weekday}, {t.dateLong}, <span className="tabular-nums">{formatClock(date, hour12)}</span> <span className="block text-sm opacity-85 sm:ml-1 sm:inline">{localTimeZone().replace(/_/g, " ")}</span></>}
-          </p>
-          <h1 className="mt-4 font-display font-extrabold tracking-[-0.055em]">
-            <span className="sr-only">Today is in </span>
-            <span className="-ml-[0.04em] block text-[clamp(6.4rem,31vw,15.5rem)] leading-[0.78]">{on ? t.year : TARGET_YEAR - 1}</span>
-          </h1>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.h2 key={headline} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }} className="mt-5 text-[clamp(1.5rem,3.2vw,2.5rem)] leading-tight font-semibold">
-              {on && ny.arrived ? <><span lang="km" className="block leading-[1.7]" style={{ fontFamily: "Moul", fontWeight: 400 }}>{welcomeKhmer(t.year)}</span>{welcomeEnglish(t.year)}</> : headline}
-            </motion.h2>
-          </AnimatePresence>
-
-          <div role="timer" aria-label={on ? ny.arrived ? `${t.hours} hours and ${t.minutes} minutes left in today` : `${ny.days} days, ${ny.hours} hours and ${ny.minutes} minutes until ${TARGET_YEAR}` : "Countdown"} className="mt-6 grid max-w-3xl auto-cols-fr grid-flow-col gap-3 sm:gap-6">
-            {units.map(([n, label]) => (
-              <div key={label} className="border-t-2 border-white/45 pt-3" aria-hidden>
-                <span className={`flex font-display leading-none font-bold tracking-tight ${units.length > 3 ? "text-[clamp(2.2rem,10.5vw,5.5rem)]" : "text-[clamp(3.2rem,15vw,7rem)]"}`}>{[...n].map((d, k) => <Digit key={k} d={d} />)}</span>
-                <span className="mt-1.5 block text-[15px] font-medium sm:text-base">{label}</span>
-              </div>
-            ))}
-          </div>
-          {on && <p className="mt-3 text-[15px] font-medium sm:text-base">{ny.arrived ? "left in today" : `until ${TARGET_YEAR}`}</p>}
-          <div className="mt-6 max-w-3xl">
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/25" role="progressbar" aria-label="How much of today has passed" aria-valuenow={on ? pct : 0} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-white transition-[width] duration-1000 ease-linear" style={{ width: on ? `${t.progress * 100}%` : 0 }} />
-            </div>
-            <p className="mt-2 min-h-6 text-[15px] tabular-nums">{on && `${pct}% of today has passed, ${t.hh}:${t.mm}:${t.ss} left`}</p>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-3">
+      <div className="page grid pt-24 pb-6 sm:pt-64 lg:min-h-[calc(100dvh-4.1rem)] lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:grid-rows-[1fr_auto] lg:gap-x-12 lg:pt-10 lg:pb-8">
+        <div className="hero-caption flex min-h-28 min-w-0 flex-col justify-end pb-5 lg:order-2 lg:items-end lg:pb-10 lg:text-right">
+          {ready && (
+            <motion.div key={theme.id + design.view} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
+              {province
+                ? <p lang="km" className="text-[clamp(1.9rem,4.4vw,4rem)] leading-[1.75]" style={MOUL}>{province.khmer}</p>
+                : <p className="font-display text-[clamp(2rem,4.4vw,3.75rem)] leading-tight font-bold tracking-tight">{theme.name}</p>}
+              <p className="font-semibold sm:text-lg">{province ? `${theme.place}, ${province.name}` : category.label}</p>
+              <h2 className="mt-0.5 text-base font-medium text-white/90 sm:text-xl">{headline}</h2>
+              {credit && <p className="mt-1 text-xs text-white/85">Photo: {credit.url ? <a href={credit.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">{credit.by}{credit.license && `, ${credit.license}`}</a> : credit.by}</p>}
+            </motion.div>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col justify-center lg:order-1">
+          <Clock accent={accent} />
+          <div className="mt-4 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3">
             <button className="btn min-h-12 bg-white px-6 text-base text-[#1d1322] hover:bg-white/90 max-sm:w-full" onClick={() => openLive(router)}><Maximize2 className="size-5" />Open live countdown</button>
-            <button className="btn min-h-12 border border-white/45 bg-black/15 px-3 text-[15px] backdrop-blur-md hover:bg-white/15 max-sm:grow sm:px-6 sm:text-base" onClick={() => router.push("/studio")}><WandSparkles className="size-5 max-sm:hidden" />Create my countdown</button>
-            <button className="btn min-h-12 border border-white/45 bg-black/15 px-3 text-[15px] backdrop-blur-md hover:bg-white/15 max-sm:grow sm:px-6 sm:text-base" onClick={() => replace(randomize(design))}><Dices className="size-5 max-sm:hidden" />Surprise me</button>
+            <button className="btn min-h-12 bg-white/14 px-3 backdrop-blur-md hover:bg-white/22 max-sm:grow sm:px-6 sm:text-base" onClick={() => router.push("/studio")}><WandSparkles className="size-5" />Make it yours</button>
+            <button className="btn min-h-12 bg-white/14 px-3 backdrop-blur-md hover:bg-white/22 max-sm:grow sm:px-6 sm:text-base" onClick={() => replace(randomize(design))}><Dices className="size-5" />Surprise me</button>
           </div>
         </div>
-        <button className="group mx-auto w-[min(72vw,20rem)] self-center max-lg:order-3 lg:w-full" onClick={() => router.push("/studio")} aria-label="Open this design in the studio">
-          <DesignCanvas design={design} live label={`Your ${category.label} countdown`} className="rounded-[1.4rem] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] ring-1 ring-white/25 transition-transform duration-500 group-hover:-translate-y-2" />
-        </button>
-        <div className="-mx-4 min-w-0 sm:-mx-6 lg:col-span-2 lg:mx-0">
-          <h2 className="mb-3 px-4 text-lg font-semibold sm:px-6 lg:px-0">Who are you taking into {TARGET_YEAR}?</h2>
-          <CategoryChips value={design.category} onChange={(c) => c && setCategory(c)} className="hero-chips px-4 py-1 sm:px-6 lg:px-0" />
-        </div>
+        <PlacePicker className="mt-7 lg:order-3 lg:col-span-2 lg:mt-8" />
       </div>
     </section>
   );

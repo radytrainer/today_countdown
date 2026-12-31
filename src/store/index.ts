@@ -39,7 +39,8 @@ interface Draft {
   setCategory: (c: CategoryId) => void;
 }
 export const useDraft = create<Draft>()(persist((set) => ({
-  design: createDesign("single"),
+  // First visit: the capital. After that, whatever was picked last
+  design: { ...createDesign("single"), themeId: "cambodia-phnom-penh" },
   update: (patch) => set((s) => ({ design: { ...s.design, ...(typeof patch === "function" ? patch(s.design) : patch) } })),
   replace: (design) => set({ design }),
   /** Picking a status brings its matching trio along; the user's words and photos stay. */
