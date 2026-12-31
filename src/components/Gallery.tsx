@@ -19,7 +19,7 @@ import { CategoryChips, Empty, Modal } from "./ui";
 import { isPhone } from "./usePhone";
 
 const COPY = {
-  theme: { title: "Themes", intro: "All 25 Cambodian provinces, thirteen real photo scenes for love and life, and seven illustrated classics.", use: "Use this countdown" },
+  theme: { title: "Themes", intro: "All 25 Cambodian provinces, fifteen real photo scenes for love and life, and five illustrated classics.", use: "Use this countdown" },
   frame: { title: "Frames", intro: "Ten borders for every status and one for each of Cambodia's 25 provinces. Every frame works with every theme.", use: "Use this frame" },
   profile: { title: "Profile pictures", intro: "Avatars made to be recognized at thumbnail size, twenty by status, eight for technology, 25 by province, five more of Phnom Penh and four more of Siem Reap. Add your name or photos and save.", use: "Open in studio" },
 } as const;

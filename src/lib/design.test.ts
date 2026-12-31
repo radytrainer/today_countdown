@@ -89,8 +89,14 @@ describe("registry", () => {
     for (const src of [file, file.replace(".webp", "-sm.webp")]) expect(existsSync(`public${src}`), src).toBe(true);
     expect([!!temple.theme.credit, !!lobster.theme.credit]).toEqual([true, false]);
   });
+  it("offers three views of Banteay Chhmar next to the lady of Banteay Meanchey", () => {
+    const views = getTheme("cambodia-banteay-meanchey").views!;
+    expect(views.map((v) => v.id)).toEqual(["", "chhmar", "ruins", "causeway"]);
+    for (const { theme: t } of views) for (const src of [t.scene!.src, t.scene!.src.replace(".webp", "-sm.webp")]) expect(existsSync(`public${src}`), src).toBe(true);
+    expect(views.map((v) => v.theme.credit?.license)).toEqual([undefined, "CC BY 2.0", "CC BY 2.0", "CC BY 2.0"]);
+  });
   it("shows the whole photo beside the words on wide screens, except in scenes built around their landmark", () => {
-    const kept = ["battambang", "takeo", "kampong-chhnang", "pursat", "banteay-meanchey"];
+    const kept = ["battambang", "takeo", "kampong-chhnang", "pursat"];
     for (const t of CAMBODIA) expect(!!t.beside, t.id).toBe(!kept.includes(t.id.replace("cambodia-", "")));
     for (const t of CAMBODIA) for (const v of t.views?.slice(1) ?? []) expect(v.theme.beside, `${t.id} ${v.id}`).toBe(true);
   });
@@ -186,10 +192,10 @@ describe("designs", () => {
     // A saved frame is remembered for the day frames come back
     expect(normalizeDesign({ category: "couple", frameId: "frame-couple" })?.frameId).toBe("frame-couple");
   });
-  it("shows falling in love, broken heart and in a relationship with real photos, whole on wide screens", () => {
-    const love = THEMES.slice(25).filter((t) => ["fall-in-love", "broken-heart", "in-relationship"].includes(t.category));
-    expect(love).toHaveLength(6);
-    expect(new Set(love.map((t) => t.scene?.src)).size).toBe(6);
+  it("shows single, couple, falling in love, broken heart and in a relationship with real photos, whole on wide screens", () => {
+    const love = THEMES.slice(25).filter((t) => ["single", "couple", "fall-in-love", "broken-heart", "in-relationship"].includes(t.category));
+    expect(love).toHaveLength(10);
+    expect(new Set(love.map((t) => t.scene?.src)).size).toBe(10);
     for (const t of love) {
       expect(t.beside, t.id).toBe(true);
       for (const src of [t.scene!.src, t.scene!.front].filter((x) => x !== undefined)) for (const x of [src, src.replace(".webp", "-sm.webp")]) expect(existsSync(`public${x}`), x).toBe(true);

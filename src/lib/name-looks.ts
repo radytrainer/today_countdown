@@ -35,8 +35,8 @@ const FONTS: Record<Family, [FontSpec, FontSpec][]> = {
 const own = (border: Border, variant: number, font: FontSpec, khmer: FontSpec): NameLook => ({ border, variant, font, khmer });
 /** Chosen by hand to go with each theme's picture and type. Themes about a place are Khmer, see below. */
 const OWN: Record<string, NameLook> = {
-  "2027-single": own("modern", 0, f("Anton"), KOULEN),
-  "2027-couple": own("professional", 2, f("Cormorant Garamond", 700, "italic"), VIHEAR),
+  "2027-single": own("modern", 0, f("Space Grotesk", 700), KOULEN),
+  "2027-couple": own("professional", 2, f("EB Garamond", 500, "italic"), VIHEAR),
   "2027-broken-heart": own("modern", 7, f("Jost", 500), BOKOR),
   "2027-long-distance": own("clean", 2, f("Jost", 300), LIGHT),
   "2027-crush": own("modern", 5, f("Quicksand", 700), TEXT),
@@ -45,8 +45,8 @@ const OWN: Record<string, NameLook> = {
   "2027-family": own("professional", 3, f("Fraunces", 900), ANGKOR),
   "2027-friend": own("modern", 2, f("Space Grotesk", 700), SANS),
   "2027-in-relationship": own("professional", 0, f("Space Grotesk", 500), MOUL),
-  "theme-single": own("modern", 3, f("Anton"), BOKOR),
-  "theme-couple": own("professional", 1, f("Cormorant Garamond", 700), ANGKOR),
+  "theme-single": own("modern", 3, f("Jost", 500), BOKOR),
+  "theme-couple": own("professional", 1, f("Fraunces", 700), ANGKOR),
   "theme-broken-heart": own("professional", 4, f("Space Grotesk", 700), KOULEN),
   "theme-long-distance": own("modern", 6, f("Space Mono", 700), LIGHT),
   "theme-crush": own("clean", 1, f("Caveat", 700), HAND),

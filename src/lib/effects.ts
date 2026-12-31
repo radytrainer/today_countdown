@@ -25,7 +25,7 @@ export const SECONDS: Record<Moment, number> = { minute: 8, hour: 15, midnight: 
 
 /** What suits each theme. They take turns, minute by minute. */
 const SUITS: Record<string, readonly EffectId[]> = {
-  "2027-single": ["butterflies", "snow", "smoke", "stars"],
+  "2027-single": ["butterflies", "smoke", "fireflies"],
   "2027-couple": ["butterflies", "hearts", "lanterns"],
   "2027-broken-heart": ["rain", "lightning", "butterflies"],
   "2027-long-distance": ["stars", "fireflies", "lanterns"],
@@ -35,6 +35,8 @@ const SUITS: Record<string, readonly EffectId[]> = {
   "2027-family": ["butterflies", "lanterns", "smoke"],
   "2027-friend": ["fireworks", "confetti", "spotlights"],
   "2027-in-relationship": ["hearts", "butterflies", "lanterns"],
+  "theme-single": ["smoke", "butterflies", "snow"],
+  "theme-couple": ["stars", "lanterns", "hearts"],
   "theme-broken-heart": ["rain", "lightning", "smoke"],
   "theme-fall-in-love": ["hearts", "petals", "butterflies"],
   "theme-in-relationship": ["lanterns", "hearts", "butterflies"],

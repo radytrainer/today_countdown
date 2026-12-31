@@ -13,6 +13,8 @@ export interface Province {
   place: string;
   layout: keyof typeof LAYOUTS;
   focus: [number, number];
+  /** Picture and cut-out of the theme, when they are not the province's own. */
+  scene?: string;
   /** There is a cut-out of the landmark. This is the part of it worth showing: left, top, right, bottom, 0..1. */
   cut?: [number, number, number, number];
   /** The theme draws the cut-out over its type. */
@@ -212,10 +214,15 @@ export const PROVINCES: Province[] = [
     description: "The quiet lake at Anlong Veng, below the Dangrek mountains.", tags: "lake quiet trees dangrek",
   },
   {
-    id: "banteay-meanchey", name: "Banteay Meanchey", khmer: "បន្ទាយមានជ័យ", place: "Lady statue", layout: "sunrise", focus: [0.49, 0.4], cut: [0, 0, 1, 1],
-    palette: ["#0a3023", "#0f6a5b", "#fff8e4", "#ffc63f", "#ee6a2c"],
+    id: "banteay-meanchey", name: "Banteay Meanchey", khmer: "បន្ទាយមានជ័យ", place: "Lady statue", layout: "statue", scene: "banteay-meanchey-lady", focus: [0.509, 0.3], at: 0.509, cut: [0, 0, 1, 1],
+    palette: ["#0b2a22", "#5b8fc4", "#fffaf0", "#ffd05c", "#ee6a2c"],
     headline: "See you at the statue", message: "Green silk, gold offerings and the whole town passing by.",
-    description: "The lady in green and gold, standing inside a sun as wide as the poster.", tags: "statue lady roundabout green gold",
+    description: "The lady in green and gold in sharp focus, with the temple of Banteay Chhmar as three more views.", tags: "statue lady roundabout green gold banteay chhmar temple ruins cows",
+    views: [
+      { id: "chhmar", src: "/scenes/banteay-meanchey/library.webp", place: "Banteay Chhmar Temple", layout: "shore", focus: [0.3, 0.5], at: 0.42, credit: { by: "Photo Dharma", license: "CC BY 2.0", title: "Banteay Chhmar - 026 Library (8594335798)", url: "https://commons.wikimedia.org/wiki/File:Banteay_Chhmar_-_026_Library_(8594335798).jpg" }, palette: ["#14210f", "#8fa3ad", "#fffdf2", "#ffd86b", "#0c1509"], headline: "Eight centuries, still standing", message: "Old stones, green fields and one more new year." },
+      { id: "ruins", src: "/scenes/banteay-meanchey/ruins.webp", place: "Ruins of Banteay Chhmar", layout: "shore", focus: [0.45, 0.5], at: 0.5, credit: { by: "Photo Dharma", license: "CC BY 2.0", title: "Banteay Chhmar - 108 Ruins (8593548043)", url: "https://commons.wikimedia.org/wiki/File:Banteay_Chhmar_-_108_Ruins_(8593548043).jpg" }, palette: ["#121a14", "#5f7a63", "#f8faf0", "#f3c98b", "#0a100c"], headline: "Lost in the forest", message: "Quiet stones, tall trees and time to think." },
+      { id: "causeway", src: "/scenes/banteay-meanchey/cows.webp", place: "Banteay Chhmar Causeway", layout: "shore", focus: [0.5, 0.5], at: 0.55, credit: { by: "Photo Dharma", license: "CC BY 2.0", title: "Banteay Chhmar - 013 Causeway (8594278758)", url: "https://commons.wikimedia.org/wiki/File:Banteay_Chhmar_-_013_Causeway_(8594278758).jpg" }, palette: ["#2a160c", "#5b9bd8", "#fffaf0", "#ffcf70", "#1a0d07"], headline: "Everyone is going home", message: "Slow steps on an old road, and a new year at the end of it." },
+    ],
   },
   {
     id: "pailin", name: "Pailin", khmer: "ប៉ៃលិន", place: "Phnom Yat", layout: "spine", focus: [0.5,0.5], cut: [0, 0.11, 1, 0.95],
@@ -233,13 +240,13 @@ function credit(c: Ctx, a: ThemeArgs, known: PhotoCredit | null) {
   shadow(c, 8, alpha(a.p.bg, 0.9), 0, 0, () => text(c, ["Photo: " + by, license].filter(Boolean).join(", "), 1000, y, { font: a.body, size: 20, color: alpha(a.p.ink, 0.85), align: "right", max: 960 }));
 }
 
-function build(d: Province, src = `/scenes/cambodia/${d.id}.webp`, known: PhotoCredit | null = CREDITS[d.id] ?? null): ThemeDef {
+function build(d: Province, src = `/scenes/cambodia/${d.scene ?? d.id}.webp`, known: PhotoCredit | null = CREDITS[d.id] ?? null): ThemeDef {
   const layout: Layout = LAYOUTS[d.layout];
   const { fonts, khmer, portrait, draw, flat, backdrop } = layout;
   // Layouts that build a scene around the landmark keep it on wide screens, unless they name a stand-in
   const side = layout.side?.() ?? (flat || backdrop || d.front ? null : layout);
   const [bg, bg2, ink, accent, accent2] = d.palette;
-  const front = d.night ? `/scenes/cambodia/${d.id}-night.webp` : d.front || backdrop ? `/scenes/cambodia/${d.id}-front.webp` : undefined;
+  const front = d.night ? `/scenes/cambodia/${d.id}-night.webp` : d.front || backdrop ? `/scenes/cambodia/${d.scene ?? d.id}-front.webp` : undefined;
   return {
     // The status is only a fallback; picking a province keeps the one the user already has
     id: `cambodia-${d.id}`, collection: "cambodia", category: "family",

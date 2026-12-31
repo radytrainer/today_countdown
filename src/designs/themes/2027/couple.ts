@@ -1,41 +1,36 @@
-import { alpha, digits, fillBox, lin, para, stroke, text } from "@/lib/draw/core";
+import { alpha, digits, para, shadow, text } from "@/lib/draw/core";
 import type { ThemeDef } from "../../types";
-import { headlineOf, namesOf, onPhoto, shade, small, units, yearOf } from "./kit";
+import { headlineOf, namesOf, shade, yearOf } from "./kit";
+import { type Stand, besidePhoto, closing, cornerPortrait, stand } from "./photo";
 
-/** Centred, quiet and classical, with the clock floating on the water. */
+const standFor = (H: number): Stand => (H < 1150 ? { at: 0.45, keep: 0.94, above: 0.4 } : H < 1400 ? { at: 0.45, keep: 0.76, above: 0.38 } : { at: 0.45, keep: 0.64, above: 0.46 });
+
+/** Two people hand in hand in a green wood, set like a wedding invitation. */
 export const couple2027: ThemeDef = {
   id: "2027-couple", collection: "2027", category: "couple",
-  name: "Last Light",
-  description: "The final sunset of the year over open water, set in soft italic.",
-  tags: ["sunset", "ocean", "romantic", "elegant"],
-  scene: { src: "/scenes/sunset.webp", focus: [0.5, 0.82] },
-  words: { headline: "One more sunset, then ours", message: "Let us watch this year go down together." },
-  palette: { bg: "#23234F", bg2: "#F08A4B", ink: "#FFF6EA", accent: "#FFD39A", accent2: "#170F2B" },
-  fonts: { display: { family: "Cormorant Garamond", weight: 500, style: "italic" }, body: { family: "Cormorant Garamond", weight: 600 } },
-  portrait: ({ H }) => (H < 1100 ? null : { x: 500, y: H * 0.575, r: Math.min(125, H * 0.075) }),
+  name: "Hand in Hand",
+  description: "Two people, one path through the trees, and type as quiet as an invitation.",
+  tags: ["forest", "green", "holding hands", "romantic", "elegant", "wedding"],
+  scene: { src: "/scenes/pair/forest.webp", focus: [0.45, 0.6] },
+  words: { headline: "Into the new year, together", message: "Same hand, new path. Do not let go." },
+  palette: { bg: "#0B2412", bg2: "#2E6B3A", ink: "#FBF8EE", accent: "#F2D9A2", accent2: "#07180C" },
+  fonts: { display: { family: "EB Garamond", weight: 500, style: "italic" }, body: { family: "Jost", weight: 500 } },
+  portrait: cornerPortrait, beside: true,
   background(c, a) {
-    fillBox(c, a.bleed, lin(c, 0, a.bleed.y, 0, a.bleed.y + a.bleed.h, [[0, a.p.bg], [0.65, a.p.bg2], [1, a.p.accent2]]));
-    a.scene();
-    shade(c, a, "top", 0.62, a.p.accent2, 0.5);
-    shade(c, a, "bottom", 0.42, a.p.accent2, 0.78);
+    if (a.beside && a.photo) return besidePhoto(c, a, a.photo, 0.45);
+    stand(c, a, standFor(a.H), "#0C2E14", a.p.accent2);
+    shade(c, a, "top", 0.45, a.p.accent2, 0.75);
+    shade(c, a, "bottom", 0.5, a.p.accent2, 0.98);
   },
   draw(c, a) {
-    const { H, p, display, body, time, text: t } = a;
-    small(c, `${time.month} ${time.day}, ${time.year}`, 500, 34, body, p.ink, "center", 40);
-    digits(c, yearOf(a), 500, H * 0.2, { font: display, size: Math.min(430, H * 0.35), color: p.ink, ls: 0.02 });
-    para(c, headlineOf(a), 500, H * 0.455, { font: display, size: 88, color: p.ink, width: 860, lines: 2, align: "center", lh: 1.02, anchor: "middle" });
-
-    const list = units(a);
-    const mh = para(c, [t.message, t.milestone].filter(Boolean).join("\n"), 500, H, { font: body, size: 38, color: p.ink, width: 900, lines: t.milestone ? 3 : 2, align: "center", anchor: "bottom", lh: 1.15 });
-    const y = Math.min(Math.max(onPhoto(a, 0.74), H * 0.68), H - mh - 250);
-    const col = Math.min(270, 940 / list.length);
-    const x0 = 500 - (col * (list.length - 1)) / 2;
-    list.forEach(([n, l], i) => {
-      const x = x0 + i * col;
-      if (i) stroke(c, alpha(p.ink, 0.45), 2, () => { c.moveTo(x - col / 2, y - 54); c.lineTo(x - col / 2, y + 100); });
-      digits(c, n, x, y - 14, { font: body, size: 168, color: p.ink, max: col - 40 });
-      text(c, l, x, y + 116, { font: display, size: 42, color: p.accent, align: "center" });
+    const { p, display, body, time } = a, solo = a.hasPortrait;
+    text(c, time.dateLong, solo ? 0 : 500, 30, { font: body, size: 34, color: p.accent, align: solo ? "left" : "center" });
+    shadow(c, 30, alpha(p.accent2, 0.7), 0, 2, () => {
+      // With a portrait in the corner the headline moves to its left, clear of the couple below
+      const h = para(c, solo ? headlineOf(a) : namesOf(a) || headlineOf(a), solo ? 0 : 500, 74, { font: display, size: solo ? 106 : 128, color: p.ink, width: solo ? 750 : 960, lines: 2, align: solo ? "left" : "center", lh: 1 });
+      if (!solo && namesOf(a)) para(c, headlineOf(a), 500, 74 + h + 14, { font: display, size: 62, color: p.ink, width: 960, lines: 2, align: "center", lh: 1.05 });
+      if (a.beside || a.H > 1500) digits(c, yearOf(a), 500, h + 270, { font: { ...body, weight: 200 }, size: 200, color: p.accent, ls: 0.1 });
     });
-    text(c, namesOf(a), 500, H - mh - 26, { font: display, size: 70, color: p.accent, align: "center", max: 900 });
+    closing(c, a, { align: "center", num: { ...body, weight: 300 }, numSize: 150 });
   },
 };

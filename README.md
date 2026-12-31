@@ -30,7 +30,7 @@ Vercel recognises Next.js by itself: no settings, environment variables or datab
 | --- | --- |
 | `src/components/PhoneEditor.tsx` | The studio on phones: full preview, tools at the bottom. Larger screens use `Studio.tsx`; both share `StudioPanels.tsx` |
 | `src/designs/themes/2027/` | The 2027 edition: ten photographic themes |
-| `src/designs/{themes,frames,profiles}/` | The classics (seven illustrated, three with photos), frames and profile pictures, one file each |
+| `src/designs/{themes,frames,profiles}/` | The classics (five illustrated, five with photos), frames and profile pictures, one file each |
 | `public/scenes/` | Photos, small versions (`-sm`) and foreground cut-outs (`-front`) |
 | `src/designs/registry.ts` | The lists that galleries, search, studio and export read from |
 | `src/designs/categories.ts` | The ten statuses with their default words and quotes |
@@ -94,8 +94,10 @@ The Cambodian photos are credited in `src/designs/themes/cambodia/credits.ts`. T
 
 | Theme | Photo | By |
 | --- | --- | --- |
-| Summit | [Matterhorn sunset 2016 (Unsplash)](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg) | Sam Ferrara samferrara |
-| Last Light | [Ocean sunset 1 (Unsplash)](https://commons.wikimedia.org/wiki/File:Ocean_sunset_1_%28Unsplash%29.jpg) | Gabriel Garcia Marengo gabrielgm |
+| Own Horizon | [Ocean bay (Unsplash)](https://commons.wikimedia.org/wiki/File:Ocean_bay_%28Unsplash%29.jpg) | Cam Adams camadams |
+| Above It All | [Man on a cliff above beach (Unsplash)](https://commons.wikimedia.org/wiki/File:Man_on_a_cliff_above_beach_%28Unsplash%29.jpg) | Jon Flobrant jonflobrant |
+| Hand in Hand | [Love session (Unsplash)](https://commons.wikimedia.org/wiki/File:Love_session_%28Unsplash%29.jpg) | Artsy Vibes artsyvibes |
+| Blue Hour | [Sunset beach couple (Unsplash)](https://commons.wikimedia.org/wiki/File:Sunset_beach_couple_%28Unsplash%29.jpg) | Caleb Ekeroth calebekeroth |
 | After the Rain | [Rainy day at the lakes (Unsplash)](https://commons.wikimedia.org/wiki/File:Rainy_day_at_the_lakes_%28Unsplash%29.jpg) | Daniel Hansen danielcph |
 | Same Sky | [Milky Way Big Sur (Unsplash)](https://commons.wikimedia.org/wiki/File:Milky_Way_Big_Sur_%28Unsplash%29.jpg) | Robson Hatsukami Morgan robsonhmorgan |
 | First Bloom | [Pink-blossom-bunch-spring (Unsplash)](https://commons.wikimedia.org/wiki/File:Pink-blossom-bunch-spring_%28Unsplash%29.jpg) | Gariele Wright itsgariele |

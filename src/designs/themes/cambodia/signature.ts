@@ -2,6 +2,7 @@ import { type Box, type Ctx, type FontSpec, alpha, at, digits, fill, fillBox, gr
 import { circle, glow, sparkle, stars } from "@/lib/draw/shapes";
 import type { Picture, ThemeArgs } from "../../types";
 import { headlineOf, namesOf, onPhoto, shade, units, yearOf } from "../2027/kit";
+import { type Stand, stand, standing } from "../2027/photo";
 import type { Layout, Place } from "./layouts";
 
 /* One-off layouts: each is built around a single landmark and used once. */
@@ -105,40 +106,37 @@ export const cinema: Layout = {
   },
 };
 
-/** A huge sun with the lady standing in it and the year either side of her. */
-export const sunrise: Layout = {
+const ladyStand = (H: number): Stand => (H < 1150 ? { at: 0.509, keep: 0.98, above: 0 } : H < 1400 ? { at: 0.509, keep: 0.86, above: 0 } : { at: 0.509, keep: 0.62, above: 0.12 });
+/** A real street, thrown out of focus, with the lady sharp in front of it and half the year on either side of her. */
+export const statue: Layout = {
   fonts: { display: { family: "Bodoni Moda", weight: 700 }, body: { family: "Jost", weight: 500 } },
   khmer: MOUL,
-  portrait: () => ({ x: 884, y: 116, r: 112 }),
+  portrait: () => ({ x: 896, y: 104, r: 104 }),
+  side: () => statue,
   backdrop(c, a) {
-    const { p, bleed: b, H } = a;
-    fillBox(c, b, lin(c, 0, b.y, 0, b.y + b.h, [[0, p.bg2], [0.55, mix(p.bg2, p.accent2, 0.55)], [1, p.bg]]));
-    const y = sunY(H), r = sunR(H);
-    for (let i = 0; i < 40; i++) at(c, 500, y, i * 9, () => fill(c, alpha(p.accent, 0.13), () => { c.moveTo(0, 0); c.lineTo(-62, -1900); c.lineTo(62, -1900); c.closePath(); }));
-    glow(c, 500, y, 900, p.accent, 0.7);
-    fill(c, lin(c, 0, y - r, 0, y + r, [[0, mix(p.accent, "#ffffff", 0.35)], [0.45, p.accent], [1, p.accent2]]), () => circle(c, 500, y, r));
+    stand(c, a, ladyStand(a.H), "#6799CF", a.p.bg);
+    shade(c, a, "top", 0.34, a.p.bg, 0.5);
   },
   draw(c, a, d) {
-    const { H, p, display, body, cut } = a;
-    const y = sunY(H);
-    if (cut) {
-      const h = Math.min(1290, H - 190), w = (h * cut.width) / cut.height, r = sunR(H) - 14;
-      // Each half of the year fits between the rim of the sun and the statue
-      const side = r - w / 2 + 14, off = r - side / 2;
-      digits(c, yearOf(a).slice(0, 2), 500 - off, y, { font: display, size: 420, color: p.bg, max: side });
-      digits(c, yearOf(a).slice(2), 500 + off, y, { font: display, size: 420, color: p.bg, max: side });
-      shadow(c, 40, alpha(p.bg, 0.45), 0, 10, () => c.drawImage(cut, 500 - w / 2 + 8, 6, w, h));
-      // The pedestal sinks into the ground colour before the lettering starts
-      fillBox(c, { x: a.bleed.x, y: h * 0.76, w: a.bleed.w, h: a.bleed.h }, lin(c, 0, h * 0.76, 0, h * 0.93, [[0, alpha(p.bg, 0)], [1, p.bg]]));
-    } else digits(c, yearOf(a), 500, y, { font: display, size: 420, color: p.ink, max: 1000 });
-    shade(c, a, "bottom", 0.56, p.bg, 1);
-    const top = base(c, a, { size: 118, align: "center", width: 760, headline: { family: "Bodoni Moda", weight: 600, style: "italic" } });
-    shadow(c, 24, alpha(p.bg, 0.9), 0, 3, () => text(c, d.khmer, 500, top - 52, { font: MOUL, size: Math.min(124, Math.max(74, top - 162 - y)), color: p.accent, align: "center", max: 960 }));
-    text(c, d.name, 0, 34, { font: body, size: 38, color: p.ink, max: 250 });
+    const { H, p, display, body } = a;
+    const box = !a.beside && a.photo && !a.own && !a.hasPhoto ? standing(a, a.photo, ladyStand(H)) : null;
+    text(c, d.name, 0, 30, { font: body, size: 38, color: p.ink, max: 480 });
+    if (!a.hasPortrait) text(c, d.place, 1000, 30, { font: body, size: 34, color: p.ink, align: "right", max: 480 });
+    if (box) {
+      // Each half fits between the margin and her shoulders
+      const mid = box.x + box.w * 0.509, half = box.w * 0.1, left = mid - half, right = 1000 - mid - half, w = Math.min(left, right);
+      const y = Math.max(a.hasPortrait ? 330 : 210, box.y + box.h * 0.29);
+      shadow(c, 30, alpha(p.bg, 0.4), 0, 5, () => {
+        digits(c, yearOf(a).slice(0, 2), left / 2, y, { font: display, size: 420, color: p.ink, max: w });
+        digits(c, yearOf(a).slice(2), 1000 - right / 2, y, { font: display, size: 420, color: p.ink, max: w });
+      });
+      if (a.cut) c.drawImage(a.cut, box.x, box.y, box.w, box.h);
+    } else digits(c, yearOf(a), 500, a.hasPortrait ? 370 : 232, { font: display, size: 420, color: p.ink, max: 1000 });
+    shade(c, a, "bottom", H < 1150 ? 0.62 : 0.54, p.bg, 1);
+    const top = base(c, a, { size: 132, headline: { family: "Bodoni Moda", weight: 600, style: "italic" } });
+    shadow(c, 24, alpha(p.bg, 0.9), 0, 3, () => text(c, d.khmer, 0, top - 58, { font: MOUL, size: 150, color: p.accent, max: 1000 }));
   },
 };
-const sunY = (H: number) => Math.min(560, H * 0.36);
-const sunR = (H: number) => Math.min(490, sunY(H) + 58);
 
 /** Night. The pot is open, and the new year is on its way out. */
 export const nightglow: Layout = {
@@ -348,4 +346,4 @@ export const banner: Layout = {
   },
 };
 
-export const SIGNATURE = { giant, sunrise, nightglow, cinema, reflection, lettering, dusk, shore, banner };
+export const SIGNATURE = { giant, statue, nightglow, cinema, reflection, lettering, dusk, shore, banner };
