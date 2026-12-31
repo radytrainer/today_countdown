@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Download, Heart, Maximize2, Search, SearchX, WandSparkles, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Heart, Maximize2, Search, SearchX, Type, WandSparkles, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { getCategory } from "@/designs/categories";
@@ -16,6 +16,7 @@ import { LogoInput, NameStylePicker, ViewPicker } from "./Extras";
 import { LookPicker, PhotoStrip } from "./PhotoInput";
 import { useReady } from "./Providers";
 import { CategoryChips, Empty, Modal } from "./ui";
+import { isPhone } from "./usePhone";
 
 const COPY = {
   theme: { title: "Themes", intro: "All 25 Cambodian provinces, thirteen real photo scenes for love and life, and seven illustrated classics.", use: "Use this countdown" },
@@ -81,10 +82,10 @@ export function Gallery({ kind }: { kind: DesignKind }) {
   const reset = () => { setCategory(null); setEdition(null); setOnly(null); setQuery(""); };
 
   return (
-    <div className="page py-8 lg:py-12">
-      <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">{copy.title}</h1>
-      <p className="mt-2 max-w-[60ch] text-lg text-muted">{copy.intro}</p>
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">
+    <div className="page py-5 sm:py-8 lg:py-12">
+      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">{copy.title}</h1>
+      <p className="mt-2 max-w-[60ch] text-lg text-muted max-sm:hidden">{copy.intro}</p>
+      <div className="mt-4 flex flex-col gap-3 sm:mt-6 lg:flex-row lg:items-center">
         <div className="relative lg:w-80">
           <Search className="pointer-events-none absolute top-3 left-3.5 size-5 text-muted" aria-hidden />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by mood, color or name" aria-label={`Search ${copy.title.toLowerCase()}`} className="field pr-11 pl-11 [&::-webkit-search-cancel-button]:hidden" />
@@ -180,7 +181,7 @@ function Preview({ kind, list, id, onId, onClose }: { kind: DesignKind; list: An
     }));
     touch(def.id);
   };
-  const edit = () => { apply(); router.push(`/studio?panel=${kind}`); };
+  const edit = () => { apply(); router.push(`/studio?panel=${kind === "theme" && isPhone() ? "text" : kind}`); };
   const use = () => { apply(); openLive(router); };
 
   if (exporting) return <ExportDialog design={design} open onClose={() => setExporting(false)} initial="avatar" />;
@@ -234,7 +235,7 @@ function Preview({ kind, list, id, onId, onClose }: { kind: DesignKind; list: An
           )}
           <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-wrap gap-2 bg-surface/92 px-5 py-3 backdrop-blur sm:mx-0 sm:px-0">
             {kind === "theme"
-              ? <><button className="btn-primary flex-1" onClick={use}><Maximize2 className="size-5" />{COPY[kind].use}</button><button className="btn-quiet" onClick={edit}><WandSparkles className="size-5" />More edits</button></>
+              ? <><button className="btn-primary flex-1 max-sm:px-3" onClick={use}><Maximize2 className="size-5 max-[359px]:hidden" />{COPY[kind].use}</button><button className="btn-quiet max-sm:px-4" onClick={edit}><WandSparkles className="size-5 phone:hidden" /><Type className="hidden size-5 phone:block" /><span className="phone:hidden">More edits</span><span className="hidden phone:inline">Text</span></button></>
               : <button className="btn-primary flex-1" onClick={edit}><WandSparkles className="size-5" />{COPY[kind].use}</button>}
             {kind === "profile" && <button className="btn-quiet flex-1" onClick={() => setExporting(true)}><Download className="size-5" />Download</button>}
           </div>

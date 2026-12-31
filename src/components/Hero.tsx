@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Dices, Maximize2, WandSparkles } from "lucide-react";
+import { Dices, Maximize2, Type, WandSparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getCategory } from "@/designs/categories";
 import { THEMES, themeOf } from "@/designs/registry";
@@ -13,6 +13,7 @@ import { openLive } from "./Live";
 import { PlacePicker } from "./PlacePicker";
 import { useReady } from "./Providers";
 import { useNow } from "./useNow";
+import { isPhone } from "./usePhone";
 
 const MOUL = { fontFamily: "Moul", fontWeight: 400 };
 
@@ -85,7 +86,7 @@ export function Hero() {
 
   return (
     <section className="relative isolate overflow-hidden bg-[#120d17] text-white transition-colors duration-1000" style={ready ? { backgroundColor: `oklch(from ${theme.palette.bg} 0.19 min(c, 0.055) h)` } : undefined}>
-      <div className="hero-photo absolute inset-x-0 top-0 -z-10 h-[21rem] sm:h-[34rem] lg:left-auto lg:h-full lg:w-[62%]">
+      <div className="hero-photo absolute inset-x-0 top-0 -z-10 h-[21rem] sm:h-[34rem] phone:h-[21rem]! lg:left-auto lg:h-full lg:w-[62%]">
         <AnimatePresence initial={false}>
           {ready && (
             <motion.picture key={scene.src} className="absolute inset-0" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}>
@@ -99,7 +100,7 @@ export function Hero() {
         <div className="hero-shade absolute inset-0" />
       </div>
 
-      <div className="page grid pt-24 pb-6 sm:pt-64 lg:min-h-[calc(100dvh-4.1rem)] lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:grid-rows-[1fr_auto] lg:gap-x-12 lg:pt-10 lg:pb-8">
+      <div className="page grid pt-14 pb-6 sm:pt-64 phone:pt-6! lg:min-h-[calc(100dvh-4.1rem)] lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:grid-rows-[1fr_auto] lg:gap-x-12 lg:pt-10 lg:pb-8">
         <div className="hero-caption flex min-h-28 min-w-0 flex-col justify-end pb-5 lg:order-2 lg:items-end lg:pb-10 lg:text-right">
           {ready && (
             <motion.div key={theme.id + design.view} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
@@ -116,7 +117,7 @@ export function Hero() {
           <Clock accent={accent} />
           <div className="mt-4 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3">
             <button className="btn min-h-12 bg-white px-6 text-base text-[#1d1322] hover:bg-white/90 max-sm:w-full" onClick={() => openLive(router)}><Maximize2 className="size-5" />Open live countdown</button>
-            <button className="btn min-h-12 bg-white/14 px-3 backdrop-blur-md hover:bg-white/22 max-sm:grow sm:px-6 sm:text-base" onClick={() => router.push("/studio")}><WandSparkles className="size-5" />Make it yours</button>
+            <button className="btn min-h-12 bg-white/14 px-3 backdrop-blur-md hover:bg-white/22 max-sm:grow sm:px-6 sm:text-base" onClick={() => router.push(isPhone() ? "/studio?panel=text" : "/studio")}><WandSparkles className="size-5 phone:hidden" /><Type className="hidden size-5 phone:block" /><span className="phone:hidden">Make it yours</span><span className="hidden phone:inline">Change text</span></button>
             <button className="btn min-h-12 bg-white/14 px-3 backdrop-blur-md hover:bg-white/22 max-sm:grow sm:px-6 sm:text-base" onClick={() => replace(randomize(design))}><Dices className="size-5" />Surprise me</button>
           </div>
         </div>

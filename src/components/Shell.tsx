@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, CircleUserRound, Frame, House, Moon, Palette, Sun, WandSparkles, X } from "lucide-react";
+import { Bookmark, CircleUserRound, Frame, House, type LucideIcon, Moon, Palette, Sun, WandSparkles, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,10 +8,10 @@ import { FEATURES } from "@/lib/features";
 import { usePrefs, useToasts } from "@/store";
 import { useReady } from "./Providers";
 
-const NAV = [
+const NAV: { href: string; label: string; /** Shorter word for the bar on phones. */ phone?: string; icon: LucideIcon }[] = [
   { href: "/", label: "Today", icon: House },
   { href: "/themes", label: "Themes", icon: Palette },
-  { href: "/studio", label: "Studio", icon: WandSparkles },
+  { href: "/studio", label: "Studio", phone: "Edit", icon: WandSparkles },
   ...(FEATURES.frames ? [{ href: "/frames", label: "Frames", icon: Frame }] : []),
   ...(FEATURES.profiles ? [{ href: "/profiles", label: "Profiles", icon: CircleUserRound }] : []),
 ];
@@ -26,7 +26,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="btn-primary fixed top-2 left-2 z-50 -translate-y-20 focus:translate-y-0">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-xl">
+      <header className="site-bar sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-xl">
         <div className="page flex h-14 items-center gap-2 lg:h-16">
           <Link href="/" className="mr-auto flex min-h-11 items-center gap-2.5 font-display text-base font-bold tracking-tight whitespace-nowrap sm:text-lg">
             <svg viewBox="0 0 24 24" className="size-7" aria-hidden><circle cx="12" cy="12" r="8" fill="none" stroke="var(--line)" strokeWidth="4" /><path d="M12 4a8 8 0 1 1-8 8" fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinecap="round" /></svg>
@@ -50,12 +50,12 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="main" className="flex-1 pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+      <nav aria-label="Main" className="site-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
         <ul className="grid auto-cols-fr grid-flow-col">
-          {NAV.map(({ href, label, icon: Icon }) => (
+          {NAV.map(({ href, label, phone, icon: Icon }) => (
             <li key={href}>
               <Link href={href} aria-current={path === href ? "page" : undefined} className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted aria-[current=page]:text-accent">
-                <Icon className="size-[22px]" aria-hidden />{label}
+                <Icon className="size-[22px]" aria-hidden />{phone ?? label}
               </Link>
             </li>
           ))}

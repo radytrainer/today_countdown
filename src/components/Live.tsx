@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Maximize2, Minimize2, Pencil, Share2, Sparkles, X } from "lucide-react";
+import { type LucideIcon, Maximize2, Minimize2, Palette, Pencil, Share2, Sparkles, Type, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDraft } from "@/store";
@@ -10,6 +10,7 @@ import { Welcome } from "./Extras";
 import { EffectPicker, Moments } from "./Moments";
 import { useReady } from "./Providers";
 import { Loader } from "./ui";
+import { usePhone } from "./usePhone";
 
 /** Where Close leads. Themes when the live page was opened directly or reloaded. */
 let cameFrom = "/themes";
@@ -24,11 +25,16 @@ export function openLive(router: { push: (href: string) => void }) {
   router.push("/live");
 }
 
+function BarButton({ icon: Icon, label, name, expanded, onClick }: { icon: LucideIcon; label: string; name?: string; expanded?: boolean; onClick: () => void }) {
+  return <button className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold active:bg-white/20 aria-expanded:bg-white/20" aria-label={name} aria-expanded={expanded} onClick={onClick}><Icon className="size-[22px]" aria-hidden />{label}</button>;
+}
+
 export function Live() {
   const ready = useReady();
   const router = useRouter();
   const design = useDraft((s) => s.design);
   const update = useDraft((s) => s.update);
+  const phone = usePhone();
   const [menu, setMenu] = useState(false);
   const menuOpen = useRef(false);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -111,14 +117,28 @@ export function Live() {
       <Moments design={design} />
       <Welcome />
       {menu && controls && (
-        <div className="absolute inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] mx-auto w-fit max-w-[min(94vw,46rem)] rounded-3xl border border-white/20 bg-black/60 p-3 shadow-2xl backdrop-blur-xl">
+        <div className="absolute inset-x-0 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] mx-auto w-fit max-w-[min(94vw,46rem)] rounded-3xl border border-white/20 bg-black/60 p-3 shadow-2xl backdrop-blur-xl">
           <p className="mb-2 px-1 text-sm text-white/80">Plays every minute, and bigger every hour</p>
           <EffectPicker dark value={design.effect} onChange={(effect) => update({ effect })} className="overflow-x-auto pb-1 sm:flex-wrap" />
         </div>
       )}
       <AnimatePresence>
-        {controls && (
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.22 }} onFocus={() => clearTimeout(timer.current)}
+        {controls && phone && (
+          <motion.div key="phone" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.22 }} onFocus={() => clearTimeout(timer.current)}
+            className="absolute inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] mx-auto max-w-md text-white">
+            <p className="mb-2 text-center text-sm font-medium [text-shadow:0_1px_6px_rgb(0_0_0/0.9)]">Tap the screen to hide or show these buttons</p>
+            <div className="grid auto-cols-fr grid-flow-col rounded-3xl border border-white/20 bg-black/70 p-1.5 shadow-2xl backdrop-blur-xl">
+              <BarButton icon={X} label="Close" onClick={() => leave(cameFrom)} />
+              <BarButton icon={Type} label="Text" onClick={() => leave("/studio?panel=text")} />
+              <BarButton icon={Palette} label="Theme" onClick={() => leave("/studio?panel=theme")} />
+              <BarButton icon={Sparkles} label="Effects" expanded={menu} onClick={() => showMenu(!menu)} />
+              {canFull && !full && <BarButton icon={Maximize2} label="Full" name="Full screen" onClick={toggleFull} />}
+              <BarButton icon={Share2} label="Share" onClick={() => setSharing(true)} />
+            </div>
+          </motion.div>
+        )}
+        {controls && !phone && (
+          <motion.div key="wide" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.22 }} onFocus={() => clearTimeout(timer.current)}
             className="absolute inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] mx-auto flex w-fit items-center gap-1 rounded-full border border-white/20 bg-black/60 p-1.5 text-white shadow-2xl backdrop-blur-xl">
             <button className="btn min-h-12 px-4 hover:bg-white/15" onClick={() => leave(cameFrom)}><X className="size-5" />Close</button>
             <button className="btn min-h-12 px-4 hover:bg-white/15" onClick={() => leave("/studio")}><Pencil className="size-5" /><span className="max-sm:sr-only">Edit</span></button>

@@ -28,6 +28,7 @@ Vercel recognises Next.js by itself: no settings, environment variables or datab
 
 | Path | What it holds |
 | --- | --- |
+| `src/components/PhoneEditor.tsx` | The studio on phones: full preview, tools at the bottom. Larger screens use `Studio.tsx`; both share `StudioPanels.tsx` |
 | `src/designs/themes/2027/` | The 2027 edition: ten photographic themes |
 | `src/designs/{themes,frames,profiles}/` | The classics (seven illustrated, three with photos), frames and profile pictures, one file each |
 | `public/scenes/` | Photos, small versions (`-sm`) and foreground cut-outs (`-front`) |
