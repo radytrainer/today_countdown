@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "@/designs/categories";
 import { CAMBODIA, PROVINCES } from "@/designs/themes/cambodia";
@@ -173,6 +173,8 @@ describe("designs", () => {
   });
   it("only offers the parts of the app that are switched on", () => {
     expect(KINDS).toEqual(["theme", ...(FEATURES.frames ? ["frame"] : []), ...(FEATURES.profiles ? ["profile"] : [])]);
+    // Their pictures are left out of the deployment, so they must go back in with the feature.
+    expect(/^public\/scenes\//m.test(readFileSync(".vercelignore", "utf8"))).toBe(!FEATURES.profiles);
     expect(PRESETS.some((p) => p.kind === "profile" || p.kind === "wide")).toBe(FEATURES.profiles);
     if (!FEATURES.frames) for (let i = 0; i < 30; i++) expect(randomize(createDesign("couple")).frameId).toBe("none");
     // A saved frame is remembered for the day frames come back

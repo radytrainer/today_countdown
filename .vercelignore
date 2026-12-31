@@ -1,0 +1,19 @@
+# With this file present, Vercel's command line no longer reads .gitignore, so its entries are repeated here.
+node_modules
+.next
+out
+.env*
+*.tsbuildinfo
+
+# Notes and editor tooling, not part of the site
+.github
+AGENTS.md
+instruction.md
+
+# Pictures only the hidden profile pictures use. Remove these lines when profiles is true in src/lib/features.ts.
+public/scenes/broken-heart
+public/scenes/couple
+public/scenes/crush
+public/scenes/family
+public/scenes/friend
+public/scenes/in-love

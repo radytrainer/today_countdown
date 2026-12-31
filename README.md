@@ -15,6 +15,15 @@ npm test                 # time, design and registry tests
 
 Everything runs in the browser. Designs, favorites and photos stay in local storage; there is no server or account.
 
+## Deploy to Vercel
+
+Vercel recognises Next.js by itself: no settings, environment variables or database are needed. Node is set to 22 in `package.json`.
+
+- From GitHub: import the repository on vercel.com. Every push to the main branch then publishes a new version.
+- From this computer: `vercel` publishes a preview to check first, `vercel --prod` publishes the real site.
+
+`.vercelignore` keeps the pictures of the hidden profiles off the site; remove those lines when you turn `profiles` on. It does not keep them out of GitHub. `src/app/opengraph-image.jpg` is the picture shown when the link is shared (photo of Angkor Wat by shankar s., CC BY 2.0, cropped and darkened). Before publishing, read the note about permission under "Photo credits".
+
 ## How it fits together
 
 | Path | What it holds |
